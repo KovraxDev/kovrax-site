@@ -1,6 +1,6 @@
 // Physical panels: every [data-slab] gets a real bottom and right edge (thickness), flies in from depth the first
 // time it enters, then tilts towards the pointer (≤ 5°). Reduced motion: edges only, no fly-in, no tilt.
-import { gsap, ScrollTrigger, reducedMotion } from './motion';
+import { gsap, reducedMotion, onFirstView } from './motion';
 
 const DEPTH = 16; // px of panel thickness
 
@@ -25,16 +25,12 @@ export function initSlabs(root: ParentNode = document): void {
     gsap.set(el, { transformPerspective: 1600, transformOrigin: '50% 100%' });
     let ready = false;
     gsap.set(el, { rotationX: 34, y: 140, z: -320, opacity: 0 });
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 92%',
-      once: true,
-      onEnter: () =>
-        gsap.to(el, {
-          rotationX: 0, y: 0, z: 0, opacity: 1, duration: 1.1, delay: (i % 3) * 0.08, ease: 'power4.out',
-          onComplete: () => { ready = true; },
-        }),
-    });
+    onFirstView(el, 0.92, () =>
+      gsap.to(el, {
+        rotationX: 0, y: 0, z: 0, opacity: 1, duration: 1.1, delay: (i % 3) * 0.08, ease: 'power4.out',
+        onComplete: () => { ready = true; },
+      }),
+    );
     if (!fine) return;
     const rx = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3.out' });
     const ry = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3.out' });

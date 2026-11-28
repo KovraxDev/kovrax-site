@@ -1,7 +1,7 @@
 ---
 // Diagonal hatching fill for slabs and shadows. Decorative.
 interface Props { angle?: number; gap?: number; weight?: number; color?: string; class?: string; style?: string }
-const { angle = 45, gap = 10, weight = 1, color = 'var(--n3)', class: cls, style = '' } = Astro.props;
+const { angle = 45, gap = 10, weight = 1, color = 'var(--paper-3)', class: cls, style = '' } = Astro.props;
 ---
 <div class:list={['hatch', cls]} aria-hidden="true"
   style={`background:repeating-linear-gradient(${angle}deg, ${color} 0 ${weight}px, transparent ${weight}px ${gap}px);${style}`}></div>

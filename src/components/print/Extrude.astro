@@ -13,11 +13,11 @@ interface Props {
   style?: string;
   front?: string; // front colour token value
 }
-const { text, as: Tag = 'span', id, layers = 18, step = 4, class: cls, style = '', front = C.ice } = Astro.props;
+const { text, as: Tag = 'span', id, layers = 18, step = 4, class: cls, style = '', front = C.ink } = Astro.props;
 const backs = Array.from({ length: layers }, (_, i) => {
   const t = (i + 1) / layers;
-  // first layer is a lit bevel (sky), then the side falls off into the dark
-  const c = i === 0 ? mix(C.sky, C.n3, 0.35) : mix(C.n3, C.ink, Math.min(1, t * 1.05));
+  // the sides are printed in the spot colour, darkening with depth: an offset red block behind ink letters
+  const c = mix(C.spot, C.ink, Math.min(0.55, t * 0.55));
   return { z: -(i + 1) * step, c };
 });
 ---

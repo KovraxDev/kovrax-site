@@ -1,7 +1,7 @@
 ---
 // Printer's crop marks at the four corners of the nearest positioned ancestor. Decorative.
 interface Props { inset?: number; size?: number; gap?: number; color?: string }
-const { inset = 0, size = 18, gap = 6, color = 'var(--sky)' } = Astro.props;
+const { inset = 0, size = 18, gap = 6, color = 'var(--stroke)' } = Astro.props;
 ---
 <span class="crop" aria-hidden="true" style={`--inset:${inset}px;--size:${size}px;--gap:${gap}px;--c:${color}`}>
   <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>

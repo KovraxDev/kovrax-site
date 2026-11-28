@@ -1,7 +1,7 @@
 ---
 // Registration mark: circle with crosshair. Decorative.
 interface Props { size?: number; color?: string; class?: string }
-const { size = 28, color = 'var(--sky)', class: cls } = Astro.props;
+const { size = 28, color = 'var(--stroke)', class: cls } = Astro.props;
 ---
 <svg class={cls} width={size} height={size} viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke={color} stroke-width="1">
   <circle cx="14" cy="14" r="8" />

@@ -10,13 +10,13 @@ import Contours from '../components/print/Contours.astro';
 import { C, mix } from '../lib/tokens';
 
 const ladder = [
-  { name: 'ink', hex: C.ink, use: 'page' },
-  { name: 'n1', hex: C.n1, use: 'sunken, floor' },
-  { name: 'n2', hex: C.n2, use: 'panels' },
-  { name: 'n3', hex: C.n3, use: 'raised, slabs' },
-  { name: 'accent', hex: C.accent, use: 'the one fill' },
-  { name: 'sky', hex: C.sky, use: 'linework, focus' },
-  { name: 'ice', hex: C.ice, use: 'text' },
+  { name: 'ink', hex: C.paper, use: 'page' },
+  { name: 'n1', hex: C.paper2, use: 'sunken, floor' },
+  { name: 'n2', hex: C.card, use: 'panels' },
+  { name: 'n3', hex: C.paper3, use: 'raised, slabs' },
+  { name: 'accent', hex: C.spot, use: 'the one fill' },
+  { name: 'sky', hex: C.stroke, use: 'linework, focus' },
+  { name: 'ice', hex: C.ink, use: 'text' },
 ];
 const status = [
   { name: 'good', hex: C.good },
@@ -37,7 +37,7 @@ const scale = [
 const depth = 14;
 const extrude = Array.from({ length: depth }, (_, i) => {
   const t = (i + 1) / depth;
-  return `${(i + 1) * 0.6}px ${(i + 1) * 1}px 0 ${mix(C.n3, C.ink, t * 0.85)}`;
+  return `${(i + 1) * 0.6}px ${(i + 1) * 1}px 0 ${mix(C.paper3, C.paper, t * 0.85)}`;
 }).join(',') + `, ${depth * 0.6 + 4}px ${depth + 10}px 24px rgb(2 6 20 / .8)`;
 
 const never = [
@@ -117,7 +117,7 @@ const never = [
           <figcaption class="caps">Hatching</figcaption>
         </figure>
         <figure class="specimen">
-          <div class="frame halftone ht" style="--ht-color: var(--accent); --ht-size: 8px; --ht-dot: 2px"></div>
+          <div class="frame halftone ht" style="--ht-color: var(--spot); --ht-size: 8px; --ht-dot: 2px"></div>
           <figcaption class="caps">Halftone</figcaption>
         </figure>
         <figure class="specimen">
@@ -147,7 +147,7 @@ const never = [
         </article>
         <div class="floor-demo" aria-hidden="true">
           <div class="floor"></div>
-          <div class="slab"><Hatch color="var(--n3)" gap={12} /></div>
+          <div class="slab"><Hatch color="var(--paper-3)" gap={12} /></div>
         </div>
       </div>
     </section>
@@ -183,70 +183,70 @@ const never = [
   .masthead { display: grid; gap: var(--s-6); }
   .meta { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
   .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-6); }
-  .extruded { font-size: var(--fs-160); font-weight: 900; text-transform: lowercase; color: var(--ice); line-height: 0.8; padding-bottom: 0.08em; }
+  .extruded { font-size: var(--fs-160); font-weight: 900; text-transform: lowercase; color: var(--ink); line-height: 0.8; padding-bottom: 0.08em; }
   .reg { flex: none; margin-bottom: var(--s-4); }
-  .lede { max-width: var(--measure); font-size: var(--fs-20); color: var(--ice-2); }
+  .lede { max-width: var(--measure); font-size: var(--fs-20); color: var(--ink-2); }
 
   .label { display: flex; gap: var(--s-3); align-items: baseline; font-size: var(--fs-39); margin-bottom: var(--s-8); }
-  .label .mono { font-size: var(--fs-14); color: var(--sky); font-weight: 400; letter-spacing: var(--tracking-caps); }
+  .label .mono { font-size: var(--fs-14); color: var(--stroke); font-weight: 400; letter-spacing: var(--tracking-caps); }
 
   .ladder { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
   .ladder li { display: grid; gap: var(--s-1); }
   .chip { display: block; aspect-ratio: 3 / 4; border-radius: var(--r-tile); background: var(--sw); box-shadow: inset 0 0 0 1px rgb(232 240 255 / .08); }
   .name { font-size: var(--fs-14); }
-  .hex { font-size: var(--fs-12); color: var(--ice-3); }
-  .use { font-size: var(--fs-14); color: var(--ice-2); }
+  .hex { font-size: var(--fs-12); color: var(--ink-3); }
+  .use { font-size: var(--fs-14); color: var(--ink-2); }
   .status { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-top: var(--s-6); }
-  .pill { padding: 4px 12px; border-radius: var(--r-pill); background: var(--n2); color: var(--sw); font-size: var(--fs-14); }
+  .pill { padding: 4px 12px; border-radius: var(--r-pill); background: var(--card); color: var(--sw); font-size: var(--fs-14); }
   .note { margin-left: auto; }
 
   .fonts { margin-bottom: var(--s-6); }
   .scale { list-style: none; margin: 0; padding: 0; display: grid; }
-  .scale li { display: grid; grid-template-columns: 48px 1fr; gap: var(--s-4); align-items: baseline; padding-block: var(--s-3); border-top: 1px solid var(--line); }
-  .step { font-size: var(--fs-12); color: var(--ice-3); }
+  .scale li { display: grid; grid-template-columns: 48px 1fr; gap: var(--s-4); align-items: baseline; padding-block: var(--s-3); border-top: 1px solid var(--rule); }
+  .step { font-size: var(--fs-12); color: var(--ink-3); }
   .sample { overflow-wrap: anywhere; }
   .sample.display { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: var(--lh-tight); }
   .sample.text { max-width: var(--measure); line-height: var(--lh-snug); }
-  .sample.mono { font-family: var(--font-mono); color: var(--sky); }
+  .sample.mono { font-family: var(--font-mono); color: var(--stroke); }
 
   .kit { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-12) var(--s-8); }
   .specimen { margin: 0; display: grid; gap: var(--s-3); }
-  .frame { position: relative; aspect-ratio: 3 / 2; border-radius: var(--r-tile); background-color: var(--n1); overflow: visible; display: grid; place-items: center; }
+  .frame { position: relative; aspect-ratio: 3 / 2; border-radius: var(--r-tile); background-color: var(--paper-2); overflow: visible; display: grid; place-items: center; }
   .hatch-frame, .contour-frame { overflow: hidden; }
   .contour-frame :global(svg) { width: 100%; height: 100%; }
-  .ht { -webkit-mask-image: linear-gradient(135deg, #000 10%, transparent 90%); mask-image: linear-gradient(135deg, #000 10%, transparent 90%); background-color: var(--n1); }
-  .big { font-size: var(--fs-25); color: var(--ice-2); }
+  .ht { -webkit-mask-image: linear-gradient(135deg, #000 10%, transparent 90%); mask-image: linear-gradient(135deg, #000 10%, transparent 90%); background-color: var(--paper-2); }
+  .big { font-size: var(--fs-25); color: var(--ink-2); }
   .dims { display: grid; gap: var(--s-8); margin-top: var(--s-12); }
 
   .surfaces { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s-8); align-items: stretch; }
   .demo { padding: var(--s-8); display: grid; gap: var(--s-3); align-content: start; }
-  .demo-num { font-size: var(--fs-61); font-weight: 700; line-height: 1; color: var(--ice); }
-  .demo-sub { color: var(--ice-2); }
+  .demo-num { font-size: var(--fs-61); font-weight: 700; line-height: 1; color: var(--ink); }
+  .demo-sub { color: var(--ink-2); }
   .tiles { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
   .tile {
-    font: 500 var(--fs-14) / 1 var(--font-text); color: var(--ice-2);
-    padding: 12px 16px; border: 0; border-radius: var(--r-tile); background: var(--n3); cursor: pointer;
+    font: 500 var(--fs-14) / 1 var(--font-text); color: var(--ink-2);
+    padding: 12px 16px; border: 0; border-radius: var(--r-tile); background: var(--paper-3); cursor: pointer;
     transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out), transform var(--t-hover) var(--ease-out);
   }
-  .tile:hover { transform: translateY(-1px); color: var(--ice); }
-  .tile.on { background: var(--accent-label); color: var(--ice); font-weight: 600; }
+  .tile:hover { transform: translateY(-1px); color: var(--ink); }
+  .tile.on { background: var(--spot-label); color: var(--ink); font-weight: 600; }
   .hint { margin-top: var(--s-2); }
 
-  .floor-demo { position: relative; border-radius: var(--r-panel); background: var(--ink); overflow: hidden; perspective: var(--persp); min-height: 320px; box-shadow: inset 0 0 0 1px var(--n1); }
+  .floor-demo { position: relative; border-radius: var(--r-panel); background: var(--paper); overflow: hidden; perspective: var(--persp); min-height: 320px; box-shadow: inset 0 0 0 1px var(--paper-2); }
   .floor {
     position: absolute; left: -60%; right: -60%; top: 52%; height: 160%;
-    background-color: var(--n1);
-    background-image: radial-gradient(circle, var(--sky) 2.2px, transparent 3px);
+    background-color: var(--paper-2);
+    background-image: radial-gradient(circle, var(--stroke) 2.2px, transparent 3px);
     background-size: 28px 28px; transform-origin: 50% 0; transform: rotateX(78deg);
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 85%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 85%);
   }
-  .slab { position: absolute; left: 38%; width: 24%; bottom: 47.5%; height: 34%; background: var(--n2); border-radius: 6px 6px 0 0; overflow: hidden; box-shadow: var(--shadow-panel); }
+  .slab { position: absolute; left: 38%; width: 24%; bottom: 47.5%; height: 34%; background: var(--card); border-radius: 6px 6px 0 0; overflow: hidden; box-shadow: var(--shadow-panel); }
 
-  .never { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3) var(--s-8); color: var(--ice-2); }
+  .never { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3) var(--s-8); color: var(--ink-2); }
   .x { color: var(--bad); margin-right: var(--s-2); }
 
-  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-4); border-top: 1px solid var(--rule); padding-top: var(--s-4); }
 
   @media (max-width: 760px) {
     .ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); }

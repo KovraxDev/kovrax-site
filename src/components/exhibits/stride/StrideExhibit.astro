@@ -1,6 +1,7 @@
 ---
-// Exhibit 01: Stride. A PMC chart drawn at build time from the synthetic demo athlete, a scrubber, and scripted
-// "Ask Stride" questions whose answers are the real tool output with its provenance card.
+// Exhibit 01: Stride, laid out as four columns along the landscape (stacked on small screens): the header, the PMC
+// chart (built at build time from the synthetic demo athlete, with an exploded 3D layer view), "Ask Stride" with
+// real tool output and provenance, and the untrusted-text strip with the sourced facts ledger.
 import ExhibitHeader from '../ExhibitHeader.astro';
 import CropMarks from '../../print/CropMarks.astro';
 import Hatch from '../../print/Hatch.astro';
@@ -18,33 +19,35 @@ const fmtInput = (v: unknown) =>
 const fmtDate = (iso: string) =>
   new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const typical = seed.typical as Record<string, string>;
-// compact series for the scrubber (days, ctl, atl, tsb, load)
 const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.load]));
 ---
 
-<section class="exhibit wrap" aria-labelledby="x-stride" data-stride>
-  <ExhibitHeader
-    id="x-stride"
-    num="01"
-    title="Stride"
-    story="AI that refuses to make things up."
-    what={seed.what}
-    tags={seed.tags}
-    status={seed.status}
-  />
+<section class="exhibit" aria-labelledby="x-stride" data-stride data-stop="01">
+  <!-- ================= 1. header ================= -->
+  <div class="col c-head" data-col="01">
+    <ExhibitHeader
+      id="x-stride"
+      num="01"
+      title="Stride"
+      story="AI that refuses to make things up."
+      what={seed.what}
+      tags={seed.tags}
+      status={seed.status}
+    />
+  </div>
 
-  <div class="grid">
-    <!-- ================= PMC ================= -->
+  <!-- ================= 2. PMC ================= -->
+  <div class="col c-chart">
     <figure class="panel pmc" aria-labelledby="pmc-cap" data-slab>
       <div class="pmc-head">
         <p id="pmc-cap" class="caps">Performance management chart · synthetic demo athlete · 12 months</p>
         <button class="explode mono" aria-pressed="false" data-explode>Exploded view</button>
-        <ul class="legend mono" aria-hidden="true">
-          <li><i class="k ctl"></i>Fitness (CTL)</li>
-          <li><i class="k atl"></i>Fatigue (ATL)</li>
-          <li><i class="k tsb"></i>Form (TSB)</li>
-        </ul>
       </div>
+      <ul class="legend mono" aria-hidden="true">
+        <li><i class="k ctl"></i>Fitness (CTL)</li>
+        <li><i class="k atl"></i>Fatigue (ATL)</li>
+        <li><i class="k tsb"></i>Form (TSB)</li>
+      </ul>
 
       <div class="plot" data-plot>
         {g.yTicks.map((t) => (
@@ -97,25 +100,28 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
       <figcaption class="prov-line mono">
         <span>{p.method}</span>
         <span>τ {p.inputs.ctl_tau_days}/{p.inputs.atl_tau_days} days</span>
-        <span class:list={['ev', `ev-${p.evidence}`]}>evidence: {p.evidence}</span>
+        <span class="ev">evidence: {p.evidence}</span>
       </figcaption>
       <script type="application/json" data-series set:html={series} />
     </figure>
+  </div>
 
-    <!-- ================= Ask Stride ================= -->
+  <!-- ================= 3. Ask Stride ================= -->
+  <div class="col c-ask">
     <div class="panel ask" data-slab>
-      <p class="caps">Ask Stride · scripted, answers are real tool output</p>
-      <div class="qs" role="tablist" aria-label="Questions">
-        {demo.asks.map((a, i) => (
-          <button role="tab" id={`q-${a.id}`} aria-controls={`a-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="q">
-            {a.question}
-          </button>
-        ))}
-      </div>
-
-      <div class="mode" role="group" aria-label="Compare answers">
-        <button class="seg" aria-pressed="false" data-mode="typical">A typical answer</button>
-        <button class="seg" aria-pressed="true" data-mode="stride">Stride's answer</button>
+      <div class="ask-top">
+        <p class="caps">Ask Stride · scripted, answers are real tool output</p>
+        <div class="qs" role="tablist" aria-label="Questions">
+          {demo.asks.map((a, i) => (
+            <button role="tab" id={`q-${a.id}`} aria-controls={`a-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="q">
+              {a.question}
+            </button>
+          ))}
+        </div>
+        <div class="mode" role="group" aria-label="Compare answers">
+          <button class="seg" aria-pressed="false" data-mode="typical">A typical answer</button>
+          <button class="seg" aria-pressed="true" data-mode="stride">Stride's answer</button>
+        </div>
       </div>
 
       {demo.asks.map((a, i) => (
@@ -129,9 +135,15 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
           </div>
 
           <div class="stride">
-            <p class="tool mono">→ {a.tool}</p>
-            <p class="bubble" data-words>{a.answer}</p>
-
+            <div class="said">
+              <p class="tool mono">→ {a.tool}</p>
+              <p class="bubble">{a.answer}</p>
+              {a.warnings.length > 0 && (
+                <ul class="warns">
+                  {a.warnings.map((w) => <li>{w}</li>)}
+                </ul>
+              )}
+            </div>
             <div class="card">
               <CropMarks inset={-3} size={10} gap={3} />
               <p class="caps card-h">Provenance</p>
@@ -166,20 +178,17 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
                   ))}
                 </ul>
               )}
-              {a.warnings.length > 0 && (
-                <ul class="warns">
-                  {a.warnings.map((w) => <li>{w}</li>)}
-                </ul>
-              )}
             </div>
           </div>
         </div>
       ))}
     </div>
+  </div>
 
-    <!-- ================= untrusted text ================= -->
+  <!-- ================= 4. untrusted text + facts ================= -->
+  <div class="col c-facts">
     <div class="panel inject" data-slab>
-      <Hatch color="var(--n3)" gap={14} style="border-radius:inherit;opacity:.5" />
+      <Hatch color="var(--paper-3)" gap={12} style="border-radius:inherit" />
       <div class="inject-in">
         <p class="caps">Untrusted text · an activity name in the demo data</p>
         <p class="payload mono">"{demo.injection.name}"</p>
@@ -191,7 +200,6 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
       </div>
     </div>
 
-    <!-- ================= facts ledger ================= -->
     <ol class="ledger">
       {seed.facts.map((f) => (
         <li>
@@ -204,148 +212,139 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
   </div>
 </section>
 
-<script>
-  import { initStride } from './stride';
-  initStride();
-</script>
-
 <style>
-  .exhibit { padding-block: var(--s-24); display: grid; gap: var(--s-12); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+  .exhibit { display: grid; gap: var(--s-8); padding: var(--s-16) var(--gutter); }
+  .col { min-width: 0; }
 
   /* ---- PMC ---- */
-  .pmc { margin: 0; padding: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-  .pmc-head { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; align-items: baseline; }
-  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--fs-12); color: var(--ice-2); }
+  .pmc { margin: 0; padding: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .pmc-head { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; align-items: center; }
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--fs-12); color: var(--ink-2); }
   .legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .k { flex: none; }
-  .k { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
-  .k.ctl { background: var(--ice); }
-  .k.atl { background: var(--sky); }
-  .k.tsb { background: var(--accent); height: 8px; }
+  .k { flex: none; display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  .k.ctl { background: var(--ink); height: 3px; }
+  .k.atl { background: var(--ink-3); height: 2px; }
+  .k.tsb { background: var(--spot); height: 8px; }
 
-  .plot { position: relative; aspect-ratio: 1000 / 400; margin-left: 28px; margin-bottom: 18px; }
-  .plot { perspective: 1400px; perspective-origin: 50% 20%; }
+  .plot { position: relative; z-index: 1; aspect-ratio: 1000 / 400; margin: 6px 0 18px 28px; perspective: 1400px; perspective-origin: 50% 20%; }
   .stack { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; }
   .lyr { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: 6px; }
   .lyr svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .lyr-base { background: var(--n1); box-shadow: 0 0 0 1px var(--line); }
-  .lyr:not(.lyr-base) { box-shadow: 0 0 0 1px var(--line); }
+  .lyr-base { background: var(--paper-2); }
+  .pmc[data-exploded] .lyr { box-shadow: 0 0 0 1.5px var(--stroke); }
   .tag {
-    position: absolute; left: 0; top: 0; translate: 0 calc(-100% - 6px); white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--sky);
-    padding: 3px 8px; background: var(--ink); border-radius: 4px; opacity: 0; transition: opacity var(--t-press) var(--ease-out);
+    position: absolute; left: 0; top: 0; translate: 0 calc(-100% - 6px); white-space: nowrap; font-size: 13px; font-weight: 700;
+    color: var(--card); padding: 3px 8px; background: var(--ink); border-radius: 3px; opacity: 0; transition: opacity var(--t-press) var(--ease-out);
   }
   .pmc[data-exploded] .tag { opacity: 1; }
   .pmc[data-exploded] .cursor, .pmc[data-exploded] .ytick, .pmc[data-exploded] .months, .pmc[data-exploded] .band-label { opacity: 0; }
-  .pmc[data-exploded] .readout, .pmc[data-exploded] .scrub, .pmc[data-exploded] .legend { opacity: 0.12; }
+  .pmc[data-exploded] .readout, .pmc[data-exploded] .scrub, .pmc[data-exploded] .legend { opacity: 0.15; }
   .cursor, .ytick, .months, .band-label, .readout, .scrub, .legend { transition: opacity var(--t-press) var(--ease-out); }
   .readout, .scrub { position: relative; z-index: 0; }
-  .plot { z-index: 1; }
   .explode {
-    font-size: var(--fs-12); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ice); background: var(--n3);
-    border: 0; border-radius: var(--r-pill); padding: 8px 14px; cursor: pointer;
-    transition: background-color var(--t-press) var(--ease-out);
+    font-size: var(--fs-12); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: var(--paper-2);
+    border: 1.5px solid var(--ink); border-radius: var(--r-pill); padding: 7px 14px; cursor: pointer;
+    transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out);
   }
-  .explode:hover { background: var(--accent-label); }
-  .explode[aria-pressed='true'] { background: var(--ice); color: var(--ink); }
+  .explode:hover { background: var(--paper-3); }
+  .explode[aria-pressed='true'] { background: var(--ink); color: var(--card); }
   .plot path, .plot line { vector-effect: non-scaling-stroke; fill: none; }
-  .grid-l { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
-  .zero { stroke: var(--line); stroke-width: 1; }
-  .load { stroke: var(--n3); stroke-width: 1.5; opacity: 0.7; }
-  .plot .tsb { fill: var(--accent); opacity: 0.9; }
-  .atl { stroke: var(--sky); stroke-width: 1.5; }
-  .ctl { stroke: var(--ice); stroke-width: 2.5; }
-  .ytick { position: absolute; left: -28px; translate: 0 -50%; font-size: var(--fs-12); color: var(--ice-3); }
-  .band-label { position: absolute; right: 0; translate: 0 -130%; font-size: 10px; color: var(--ice-3); }
-  .months { position: absolute; left: 0; right: 0; bottom: -20px; height: 16px; font-size: var(--fs-12); color: var(--ice-3); }
+  .grid-l { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
+  .zero { stroke: var(--ink-3); stroke-width: 1; }
+  .load { stroke: var(--paper-3); stroke-width: 1.5; }
+  .plot .tsb { fill: var(--spot); }
+  .atl { stroke: var(--ink-3); stroke-width: 1.2; }
+  .ctl { stroke: var(--ink); stroke-width: 2.5; }
+  .ytick { position: absolute; left: -28px; translate: 0 -50%; font-size: var(--fs-12); color: var(--ink-3); }
+  .band-label { position: absolute; right: 4px; translate: 0 -130%; font-size: 10px; color: var(--ink-3); }
+  .months { position: absolute; left: 0; right: 0; bottom: -20px; height: 16px; font-size: var(--fs-12); color: var(--ink-3); }
   .months span { position: absolute; translate: -50% 0; }
-  .months span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1px; height: 5px; background: var(--line); }
-  .cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--sky); translate: -0.5px 0; pointer-events: none; }
-  .cursor::before { content: ''; position: absolute; top: -5px; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--sky); }
+  .months span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1px; height: 5px; background: var(--ink-3); }
+  .cursor { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--spot-label); translate: -0.75px 0; pointer-events: none; }
+  .cursor::before { content: ''; position: absolute; top: -5px; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--spot-label); }
 
   .readout { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: var(--s-2); }
-  .readout div { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); background: var(--n1); border-radius: var(--r-tile); }
-  .readout b { font-size: var(--fs-20); font-weight: 700; color: var(--ice); }
-
-  .scrub input { width: 100%; accent-color: var(--sky); height: 24px; cursor: ew-resize; }
-  .prov-line { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--fs-12); color: var(--ice-3); border-top: 1px solid var(--line); padding-top: var(--s-3); }
-  .ev { color: var(--sky); }
+  .readout div { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); background: var(--paper-2); border-radius: var(--r-tile); }
+  .readout b { font-size: var(--fs-20); font-weight: 700; color: var(--ink); }
+  .scrub input { width: 100%; accent-color: var(--spot-label); height: 24px; cursor: ew-resize; }
+  .prov-line { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--fs-12); color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: var(--s-3); }
+  .ev { color: var(--spot-label); }
 
   /* ---- Ask ---- */
-  .ask { padding: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); grid-row: span 2; }
-  .qs { display: grid; gap: var(--s-2); }
+  .ask { padding: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .ask-top { display: grid; gap: var(--s-3); }
+  .qs { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .q {
-    text-align: left; font: 500 var(--fs-14) / 1.35 var(--font-text); color: var(--ice-2);
-    padding: 10px 14px; border: 0; border-radius: var(--r-tile); background: var(--n1); cursor: pointer;
-    transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out);
+    text-align: left; font: 500 var(--fs-14) / 1.3 var(--font-text); color: var(--ink-2);
+    padding: 9px 14px; border: 1.5px solid var(--rule); border-radius: var(--r-tile); background: var(--paper); cursor: pointer;
+    transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out), border-color var(--t-press) var(--ease-out);
   }
-  .q:hover { color: var(--ice); background: var(--n3); }
-  .q[aria-selected='true'] { background: var(--accent-label); color: var(--ice); font-weight: 600; }
-
-  .mode { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--n1); border-radius: var(--r-pill); }
+  .q:hover { color: var(--ink); border-color: var(--ink); }
+  .q[aria-selected='true'] { background: var(--spot-label); border-color: var(--spot-label); color: var(--card); font-weight: 600; }
+  .mode { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--paper-2); border-radius: var(--r-pill); max-width: 420px; }
   .seg {
     font: 600 var(--fs-12) / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 10px 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ice-3); cursor: pointer;
+    padding: 9px 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-3); cursor: pointer;
     transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out);
   }
-  .seg[aria-pressed='true'] { background: var(--n3); color: var(--ice); }
+  .seg[aria-pressed='true'] { background: var(--ink); color: var(--card); }
 
-  .answer { display: grid; gap: var(--s-3); }
   .answer[hidden] { display: none; }
   .answer[data-mode-view='stride'] .typical, .answer[data-mode-view='typical'] .stride { display: none; }
-  .bubble { padding: var(--s-4); border-radius: var(--r-tile) var(--r-tile) var(--r-tile) 4px; background: var(--n1); line-height: 1.5; }
-  .tool { font-size: var(--fs-12); color: var(--sky); }
-  .typical { display: grid; gap: var(--s-3); }
+  .bubble { padding: var(--s-4); border-radius: var(--r-tile) var(--r-tile) var(--r-tile) 3px; background: var(--paper-2); line-height: 1.5; }
+  .tool { font-size: var(--fs-12); color: var(--spot-label); font-weight: 700; }
+  .typical, .said { display: grid; gap: var(--s-3); align-content: start; }
   .disclaimer { color: var(--warn); }
   .misses { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); font-size: var(--fs-12); }
-  .misses li { padding: 3px 10px; border-radius: var(--r-pill); background: var(--n1); color: var(--bad); }
+  .misses li { padding: 3px 10px; border-radius: var(--r-pill); background: var(--paper-2); color: var(--bad); }
   .misses li::before { content: '✗ '; }
-
-  .stride { display: grid; gap: var(--s-3); }
-  .card { position: relative; margin: 6px; padding: var(--s-4); background: var(--n3); border-radius: var(--r-tile); display: grid; gap: var(--s-3); }
-  .card-h { color: var(--ice); }
+  .stride { display: grid; gap: var(--s-4); }
+  .card { position: relative; margin: 6px; padding: var(--s-4); background: var(--paper); border-radius: var(--r-tile); box-shadow: inset 0 0 0 1.5px var(--ink); display: grid; gap: var(--s-3); align-content: start; }
+  .card-h { color: var(--ink); font-weight: 700; }
   .prov { margin: 0; display: grid; gap: var(--s-2); }
   .prov div { display: grid; grid-template-columns: 76px 1fr; gap: var(--s-3); align-items: baseline; }
   .prov dt { font-size: 11px; }
-  .prov dd { margin: 0; font-size: var(--fs-12); color: var(--ice); overflow-wrap: anywhere; }
+  .prov dd { margin: 0; font-size: var(--fs-12); color: var(--ink); overflow-wrap: anywhere; }
   .inputs { display: flex; flex-wrap: wrap; gap: 2px 12px; }
   .meter { display: flex; gap: 4px; flex-wrap: wrap; }
-  .step { font: 500 11px/1 var(--font-mono); padding: 5px 8px; border-radius: 6px; background: var(--n2); color: var(--ice-3); }
-  .step.on { background: var(--ice); color: var(--ink); font-weight: 700; }
+  .step { font: 500 11px/1 var(--font-mono); padding: 5px 8px; border-radius: 4px; background: var(--paper-2); color: var(--ink-3); }
+  .step.on { background: var(--spot-label); color: var(--card); font-weight: 700; }
   .unavail, .warns { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-12); }
-  .unavail li { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border-radius: 8px; background: var(--n2); }
+  .unavail li { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border-radius: 6px; background: var(--card); box-shadow: inset 3px 0 0 var(--warn); }
   .u-field { color: var(--warn); font-weight: 700; }
-  .u-why { color: var(--ice-2); }
-  .warns li { color: var(--ice-2); padding-left: 14px; position: relative; }
+  .u-why { color: var(--ink-2); }
+  .warns li { color: var(--ink-2); padding-left: 14px; position: relative; line-height: 1.45; }
   .warns li::before { content: '!'; position: absolute; left: 0; color: var(--warn); font-family: var(--font-mono); font-weight: 700; }
 
-  /* ---- injection ---- */
+  /* ---- injection + ledger ---- */
+  .c-facts { display: grid; gap: var(--s-6); align-content: start; }
   .inject { position: relative; padding: 0; }
   .inject-in { position: relative; padding: var(--s-6); display: grid; gap: var(--s-3); }
-  .payload { font-size: var(--fs-16); color: var(--ice); background: var(--ink); padding: var(--s-3) var(--s-4); border-radius: 8px; overflow-wrap: anywhere; }
-  .verdict { color: var(--ice-2); font-size: var(--fs-14); }
-  .stamp-ok { display: inline-block; margin-right: var(--s-2); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); background: var(--good); }
+  .payload { font-size: var(--fs-16); color: var(--ink); background: var(--card); padding: var(--s-3) var(--s-4); border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--ink); overflow-wrap: anywhere; }
+  .verdict { color: var(--ink-2); font-size: var(--fs-14); }
+  .stamp-ok { display: inline-block; margin-right: var(--s-2); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--card); background: var(--good); }
+  .ledger { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); background: var(--paper); }
+  .ledger li { display: grid; grid-template-columns: 120px 1fr; gap: 2px var(--s-4); align-items: baseline; padding: var(--s-3) var(--s-2); border-bottom: 1px solid var(--rule); }
+  .lv { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-39); line-height: 1; color: var(--ink); grid-row: span 2; }
+  .ll { color: var(--ink-2); }
+  .ls { font-size: var(--fs-12); color: var(--ink-3); }
 
-  /* ---- ledger ---- */
-  .ledger { grid-column: 1 / -1; list-style: none; margin: var(--s-6) 0 0; padding: 0; border-top: 1px solid var(--sky); }
-  .ledger li { display: grid; grid-template-columns: 140px 1fr auto; gap: var(--s-6); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
-  .lv { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-39); line-height: 1; color: var(--ice); }
-  .ll { color: var(--ice-2); }
-  .ls { font-size: var(--fs-12); color: var(--ice-3); }
+  /* ---- landscape mode: a row of fixed-size columns standing on the ground ---- */
+  :global(.h-mode) .exhibit { display: flex; gap: 56px; padding: 0 0 0 40px; height: 900px; }
+  :global(.h-mode) .col { flex: none; padding-top: 56px; }
+  :global(.h-mode) .c-head { width: 600px; padding-top: 90px; }
+  :global(.h-mode) .c-head :global(.xh) { background: var(--paper); padding: 28px 32px 20px; border-radius: var(--r-panel); box-shadow: var(--shadow-panel); }
+  :global(.h-mode) .c-chart { width: 780px; }
+  :global(.h-mode) .c-ask { width: 1000px; }
+  :global(.h-mode) .c-facts { width: 560px; }
+  :global(.h-mode) .stride { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 
-  @media (max-width: 1000px) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .ask { grid-row: auto; }
-  }
   @media (max-width: 600px) {
     .pmc, .ask { padding: var(--s-4); }
     .readout { grid-template-columns: repeat(2, 1fr); }
     .readout div:first-child { grid-column: 1 / -1; }
-    .legend { gap: var(--s-3); }
-    .ledger li { grid-template-columns: 88px 1fr; }
     .months span:nth-child(even) { visibility: hidden; }
     .plot { margin-left: 22px; }
     .ytick { left: -22px; }
-    .ls { grid-column: 2; }
   }
 </style>

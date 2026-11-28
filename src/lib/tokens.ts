@@ -1,19 +1,19 @@
-// JS mirror of src/styles/tokens.css for SVG, canvas and GSAP. Keep in sync (a unit test compares them in M1).
+// JS mirror of src/styles/tokens.css for SVG, canvas and GSAP. Keep in sync.
 export const C = {
-  ink: '#060b1f',
-  n1: '#0b1638',
-  n2: '#11245e',
-  n3: '#1a3a8a',
-  accent: '#2870bd',
-  accentLabel: '#276db8',
-  sky: '#6fb1f2',
-  ice: '#e8f0ff',
-  ice2: '#b3c2e0',
-  ice3: '#7f93bd',
-  good: '#5fd08a',
-  warn: '#e8b04b',
-  bad: '#f0645c',
-  line: '#2a4a9a',
+  card: '#f8f6f1',
+  paper: '#efebe2',
+  paper2: '#e5e0d4',
+  paper3: '#d6cfbf',
+  ink: '#15130f',
+  ink2: '#4a463f',
+  ink3: '#6b665c',
+  stroke: '#2a2722',
+  rule: '#cfc8b8',
+  spot: '#e0402a',
+  spotLabel: '#bf3420',
+  good: '#1a6e42',
+  warn: '#8a5f00',
+  bad: '#b3261e',
 } as const;
 
 export const MOTION = {

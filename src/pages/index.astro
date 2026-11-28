@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/hero/Hero.astro';
-import StrideExhibit from '../components/exhibits/stride/StrideExhibit.astro';
+import Journey from '../components/journey/Journey.astro';
 ---
 
 <BaseLayout
@@ -9,14 +8,6 @@ import StrideExhibit from '../components/exhibits/stride/StrideExhibit.astro';
   description="kovrax builds tested, documented software at speed by directing AI agents. Four projects as working exhibits."
 >
   <main>
-    <Hero />
-    <div id="exhibits">
-      <StrideExhibit />
-    </div>
+    <Journey />
   </main>
 </BaseLayout>
-
-<script>
-  import { initSlabs } from '../lib/depth';
-  initSlabs();
-</script>

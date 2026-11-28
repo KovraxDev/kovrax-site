@@ -1,0 +1,94 @@
+---
+// The whole page as one journey. Landscape mode (wide screens, motion allowed; set before first paint by the head
+// script in BaseLayout): a pinned, scaled 900-px-high stage where the 3D landscape and the content track slide
+// sideways together. Otherwise: normal vertical flow with the landscape as a banner behind the hero.
+import World from './World.astro';
+import HeroCol from './HeroCol.astro';
+import StrideExhibit from '../exhibits/stride/StrideExhibit.astro';
+import TickRule from '../print/TickRule.astro';
+
+const next = [
+  { n: '02', t: 'Skyblock Mod Updater', s: 'A bug that became a principle' },
+  { n: '03', t: 'Switchboard', s: 'Live mod loading, honestly reported' },
+  { n: '04', t: 'Kovtils', s: 'Taste, tuned from real runs' },
+];
+---
+
+<div class="journey" data-journey>
+  <div class="fit" data-fit>
+    <World />
+    <div class="track" data-track>
+      <HeroCol />
+      <div id="exhibits"><StrideExhibit /></div>
+      <section class="col c-end" aria-labelledby="next-h">
+        <p class="caps">Further along the survey</p>
+        <h2 id="next-h" class="end-h">Next stops</h2>
+        <ol class="next">
+          {next.map((x) => (
+            <li>
+              <span class="nn">{x.n}</span>
+              <span class="nt">{x.t}</span>
+              <span class="ns">{x.s}</span>
+              <span class="nw mono">exhibit in progress</span>
+            </li>
+          ))}
+        </ol>
+        <TickRule minor={8} every={5} />
+      </section>
+    </div>
+  </div>
+  <div class="hud mono" aria-hidden="true" data-hud>
+    <span data-hud-label>01 · kovrax</span>
+    <span class="hud-bar"><i data-hud-fill></i></span>
+  </div>
+</div>
+
+<script>
+  import { initJourney } from './journey';
+  import { initStride } from '../exhibits/stride/stride';
+  import { initSlabs } from '../../lib/depth';
+  initJourney();
+  initStride();
+  initSlabs();
+</script>
+
+<style>
+  .journey { position: relative; }
+  .fit { position: relative; }
+  /* vertical mode: the landscape is a banner behind the hero */
+  .fit :global(.stage) { position: absolute; inset: 0 0 auto 0; height: 56svh; }
+  .track { position: relative; }
+  .track :global(.col-hero) { padding: 58svh var(--gutter) var(--s-12); }
+
+  .c-end { padding: var(--s-16) var(--gutter); display: grid; gap: var(--s-4); align-content: start; }
+  .end-h { font-size: var(--fs-61); }
+  .next { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  .next li {
+    display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-4); padding: var(--s-4); background: var(--card);
+    border-radius: var(--r-tile); box-shadow: var(--shadow-panel);
+  }
+  .nn { grid-row: span 3; font: 900 var(--fs-61) / 0.9 var(--font-display); color: var(--spot); }
+  .nt { font: 800 var(--fs-25) / 1 var(--font-display); text-transform: uppercase; }
+  .ns { color: var(--ink-2); }
+  .nw { font-size: var(--fs-12); color: var(--ink-3); }
+  .hud { display: none; }
+
+  /* ---- landscape mode ---- */
+  :global(.h-mode) .journey { height: 100vh; overflow: hidden; }
+  :global(.h-mode) .fit {
+    position: absolute; left: 0; top: 0; width: var(--vwd, 1440px); height: 900px;
+    transform-origin: 0 0; transform: scale(var(--u, 1));
+  }
+  :global(.h-mode) .fit :global(.stage) { inset: 0; height: auto; }
+  :global(.h-mode) .track { position: absolute; left: 0; top: 0; height: 900px; display: flex; align-items: flex-start; will-change: transform; }
+  :global(.h-mode) .track :global(.col-hero) { padding: 44px 0 0 64px; flex: none; }
+  :global(.h-mode) #exhibits { flex: none; }
+  :global(.h-mode) .c-end { flex: none; width: 640px; padding: 120px 120px 0 40px; }
+  :global(.h-mode) .hud {
+    display: flex; align-items: center; gap: var(--s-3); position: absolute; left: 50%; bottom: 18px; translate: -50% 0;
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); background: var(--card);
+    padding: 8px 14px; border-radius: var(--r-pill); box-shadow: var(--shadow-panel);
+  }
+  .hud-bar { width: 220px; height: 6px; background: repeating-linear-gradient(to right, var(--ink-3) 0 1px, transparent 1px 11px); position: relative; }
+  .hud-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--spot); }
+</style>

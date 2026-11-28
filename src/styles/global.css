@@ -9,8 +9,8 @@
 }
 
 html {
-  color-scheme: dark;
-  background: var(--ink);
+  color-scheme: light;
+  background: var(--paper);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -18,8 +18,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--ink);
-  color: var(--ice);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--fs-16);
   line-height: var(--lh-text);
@@ -35,9 +35,9 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 100;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .07 0 0 0 0 .05 0 0 0 1.3 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 h1,
@@ -59,24 +59,24 @@ p {
 }
 
 a {
-  color: var(--ice);
-  text-decoration-color: var(--sky);
+  color: var(--ink);
+  text-decoration-color: var(--stroke);
   text-underline-offset: 0.2em;
   transition: color var(--t-hover) var(--ease-out);
 }
 a:hover {
-  color: var(--sky);
+  color: var(--stroke);
 }
 
 :focus-visible {
-  outline: 2px solid var(--sky);
+  outline: 2px solid var(--stroke);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
 ::selection {
-  background: var(--accent-label);
-  color: var(--ice);
+  background: var(--spot-label);
+  color: var(--card);
 }
 
 /* ---- shared utilities ---- */
@@ -91,11 +91,11 @@ a:hover {
   font-size: var(--fs-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--ice-2);
+  color: var(--ink-2);
 }
 
 .panel {
-  background: var(--n2);
+  background: var(--card);
   border-radius: var(--r-panel);
   box-shadow: var(--shadow-panel);
 }
@@ -108,7 +108,7 @@ a:hover {
 .slab-edge {
   position: absolute;
   pointer-events: none;
-  background: var(--n1);
+  background: var(--paper-2);
 }
 .slab-edge-b {
   left: 10px;
@@ -117,7 +117,7 @@ a:hover {
   height: var(--d);
   transform-origin: 50% 100%;
   transform: rotateX(-90deg);
-  background: var(--n1);
+  background: var(--paper-2);
 }
 .slab-edge-r {
   top: 10px;
@@ -126,12 +126,12 @@ a:hover {
   width: var(--d);
   transform-origin: 100% 50%;
   transform: rotateY(90deg);
-  background: var(--ink);
+  background: var(--paper);
 }
 
-/* halftone: dots of sky on a solid surface; size the dots with --ht-size, fade with a mask on the element */
+/* halftone: ink dots on a solid surface; size the dots with --ht-size, fade with a mask on the element */
 .halftone {
-  background-image: radial-gradient(circle at center, var(--ht-color, var(--n3)) var(--ht-dot, 1.6px), transparent calc(var(--ht-dot, 1.6px) + 0.6px));
+  background-image: radial-gradient(circle at center, var(--ht-color, var(--paper-3)) var(--ht-dot, 1.6px), transparent calc(var(--ht-dot, 1.6px) + 0.6px));
   background-size: var(--ht-size, 7px) var(--ht-size, 7px);
 }
 

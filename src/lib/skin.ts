@@ -7,12 +7,12 @@ type Faces = Record<FaceName, Rect>;
 export type FaceName = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom';
 
 const SHADE: Record<FaceName, number> = { front: 1.22, back: 0.9, right: 0.8, left: 1.05, top: 1.35, bottom: 0.5 };
-// rgb triplets come from tokens: n3-ish ambient and sky rim. Alpha only on light overlays, never on panels.
-const AMBIENT = 'rgb(30 70 150 / 0.2)';
+// scene light on paper: a warm paper-tone ambient, and a faint spot-red rim from the key light. Light overlays only.
+const AMBIENT = 'rgb(214 207 191 / 0.16)';
 const RIM: Partial<Record<FaceName, string>> = {
-  left: 'rgb(111 177 242 / 0.26)',
-  top: 'rgb(111 177 242 / 0.2)',
-  back: 'rgb(111 177 242 / 0.12)',
+  left: 'rgb(248 246 241 / 0.22)',
+  top: 'rgb(248 246 241 / 0.3)',
+  back: 'rgb(224 64 42 / 0.10)',
 };
 
 const UV: Record<string, { base: Faces; over: Faces }> = {

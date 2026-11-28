@@ -2,7 +2,7 @@
 // Topographic contour lines, deterministic (seeded), drawn as SVG. Decorative.
 import { contourPaths } from '../../lib/contours';
 interface Props { width?: number; height?: number; rings?: number; seed?: number; color?: string; class?: string }
-const { width = 800, height = 500, rings = 12, seed = 7, color = 'var(--n3)', class: cls } = Astro.props;
+const { width = 800, height = 500, rings = 12, seed = 7, color = 'var(--paper-3)', class: cls } = Astro.props;
 const paths = contourPaths({ width, height, rings, seed });
 ---
 <svg class={cls} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke={color} stroke-width="1.25">

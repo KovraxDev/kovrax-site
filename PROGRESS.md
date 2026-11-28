@@ -19,6 +19,8 @@ Tick `[x]` only when built **and** checked **and** committed.
 
 - [x] M1.1 (owner: "not 3D or fancy enough"): real extruded 3D type (`Extrude.astro`, layered on Z), stats as 3D monoliths standing in the set, a pinned scroll flight (orbit, crane, dolly) on desktop with the wordmark turning, intro swoop + monolith rise + wave; physical panels with real thickness edges, fly-in from depth and pointer tilt (`src/lib/depth.ts`); exhibit numerals extruded; Stride chart splits into four layers with an exploded 3D view (auto on first view, then a toggle). Checked at 1440×900 and 375×812.
 
+- [x] M1.2 (owner: new colours + "landscape"): printed-paper palette (warm stock, near-black ink, one red spot) replaces the blue ladder everywhere; the page is now one sideways journey across a 3D printed landscape: contour-map ground, four engraved ridge layers at real depths (static SVGs from `src/pages/terrain/`), the skin on a red platform, stat monoliths, a survey post per exhibit, HUD with progress. Stride re-laid as four columns along the route. Phones and reduced motion get a vertical page with the landscape as a banner. Checked at 1440×900 and 375×812.
+
 ## Decisions
 - 2026-11-28: Astro static + React islands, CSS 3D hero (no three.js), d3-shape/d3-scale only for charts, no MapLibre. Why: smallest JS, real DOM text, proven in the stream intro.
 - 2026-11-28: Repo public; private repos show totals only (owner's answers).
@@ -32,6 +34,10 @@ Tick `[x]` only when built **and** checked **and** committed.
 - 2026-11-28: The hero name moves in but never fades in, because it is the LCP element.
 
 - 2026-11-28: Desktop hero pins for 140% of a viewport and scrubs the camera. Mobile has no pin (gentle orbit only).
+
+- 2026-11-28: Palette changed to "printed paper" at the owner's request (they chose it over graphite/lime, black/red and teal/amber). Supersedes the deep-blue decision; `--spot-label` #bf3420 is the red for text and for fills carrying small text.
+- 2026-11-28: Landscape = horizontal scroll + terrain (owner's choice). One 900-px design space scaled by viewport height; world and track share x so posts line up with columns. Landscape mode is decided in an inline head script before first paint (no layout shift); without JS the page is vertical.
+- 2026-11-28: The ground plane stays under ~64 Mpx; a larger one was silently dropped by the GPU.
 
 ## Backlog
 - Trim font subsets (latin only) if the CSS budget gets tight.

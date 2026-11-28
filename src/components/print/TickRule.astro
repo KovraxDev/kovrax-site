@@ -1,7 +1,7 @@
 ---
 // A ruler: minor ticks every `minor` px, major every `every` minors, optional mono labels under the majors.
 interface Props { labels?: string[]; minor?: number; every?: number; color?: string; class?: string }
-const { labels = [], minor = 8, every = 5, color = 'var(--line)', class: cls } = Astro.props;
+const { labels = [], minor = 8, every = 5, color = 'var(--rule)', class: cls } = Astro.props;
 const major = minor * every;
 ---
 <div class:list={['rule', cls]} aria-hidden="true" style={`--minor:${minor}px;--major:${major}px;--c:${color}`}>
@@ -17,5 +17,5 @@ const major = minor * every;
       repeating-linear-gradient(to right, var(--c) 0 1px, transparent 1px var(--major)) top left / 100% 12px no-repeat,
       repeating-linear-gradient(to right, var(--c) 0 1px, transparent 1px var(--minor)) top left / 100% 5px no-repeat;
   }
-  .labels { display: flex; justify-content: space-between; font-size: var(--fs-12); color: var(--ice-3); padding-top: 2px; }
+  .labels { display: flex; justify-content: space-between; font-size: var(--fs-12); color: var(--ink-3); padding-top: 2px; }
 </style>

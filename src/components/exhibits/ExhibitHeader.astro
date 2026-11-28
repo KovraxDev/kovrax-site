@@ -3,7 +3,6 @@
 import CropMarks from '../print/CropMarks.astro';
 import TickRule from '../print/TickRule.astro';
 import Extrude from '../print/Extrude.astro';
-import { C } from '../../lib/tokens';
 
 interface Props {
   num: string;
@@ -20,7 +19,7 @@ const { num, title, story, what, tags, status, id } = Astro.props;
 <header class="xh">
   <div class="numeral" aria-hidden="true">
     <CropMarks inset={-4} size={12} gap={4} />
-    <Extrude text={num} layers={16} step={3} front={C.accent} class="num3d" />
+    <Extrude text={num} layers={16} step={3} class="num3d" />
   </div>
   <div class="text">
     <p class="caps kicker">Exhibit {num} · <span class="status">{status}</span></p>
@@ -52,13 +51,13 @@ const { num, title, story, what, tags, status, id } = Astro.props;
   }
   .numeral :global(.num3d) { transform: rotateY(-24deg) rotateX(8deg); transform-origin: 40% 50%; }
   .text { display: grid; gap: var(--s-3); padding-bottom: var(--s-2); }
-  .kicker { color: var(--sky); }
-  .status { color: var(--ice); }
+  .kicker { color: var(--stroke); }
+  .status { color: var(--ink); }
   .title { font-size: var(--fs-96); }
-  .story { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-39); text-transform: uppercase; line-height: var(--lh-tight); color: var(--sky); }
-  .what { max-width: var(--measure); color: var(--ice-2); font-size: var(--fs-20); }
+  .story { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-39); text-transform: uppercase; line-height: var(--lh-tight); color: var(--stroke); }
+  .what { max-width: var(--measure); color: var(--ink-2); font-size: var(--fs-20); }
   .tags { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); font-size: var(--fs-12); }
-  .tags li { padding: 4px 10px; border-radius: var(--r-pill); background: var(--n1); color: var(--ice-2); }
+  .tags li { padding: 4px 10px; border-radius: var(--r-pill); background: var(--paper-2); color: var(--ink-2); }
   .xh :global(.rule) { grid-column: 1 / -1; }
 
   @media (max-width: 760px) {

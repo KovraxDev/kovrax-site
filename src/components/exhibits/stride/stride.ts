@@ -1,6 +1,6 @@
 // Stride exhibit behaviour: scrub the PMC (range input, pointer, keys), question tabs, typical-vs-Stride toggle,
 // lines drawing in on first view. Reduced motion: no drawing, no word reveal; everything else works the same.
-import { gsap, ScrollTrigger, reducedMotion } from '../../../lib/motion';
+import { gsap, reducedMotion, onFirstView } from '../../../lib/motion';
 
 type Row = [string, number | null, number | null, number | null, number | null];
 
@@ -110,11 +110,7 @@ export function initStride(): void {
   gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
   const tsb = root.querySelector('.tsb');
   gsap.set(tsb, { opacity: 0 });
-  ScrollTrigger.create({
-    trigger: plot,
-    start: 'top 70%',
-    once: true,
-    onEnter: () => {
+  onFirstView(plot, 0.7, () => {
       // arrive exploded, draw each layer, then collapse into the readable chart
       explode(true, true);
       const sweep = { i: 0 };
@@ -123,6 +119,6 @@ export function initStride(): void {
         .to(lines, { strokeDashoffset: 0, duration: 1.4, stagger: 0.2 }, 0.4)
         .add(() => explode(false), 2.1)
         .to(sweep, { i: last, duration: 1.2, onUpdate: () => show(Math.round(sweep.i)) }, 2.3);
-    },
-  });
+    });
+
 }

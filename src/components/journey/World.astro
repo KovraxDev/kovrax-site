@@ -1,0 +1,201 @@
+---
+// The printed landscape, in a 900-px-high design space: a contour-map ground receding to the horizon, four engraved
+// ridge layers at real depths (they parallax by perspective as the world slides), the skin on its platform, the
+// stat monoliths and a survey post per exhibit. All geometry is static; journey.ts only moves the camera/world.
+import { skinModel } from '../../lib/skin';
+import { RIDGES } from '../../lib/terrain';
+import stats from '../../../data/seed/stats.json';
+
+export const GY = 700; // ground line in design px
+const parts = skinModel('/skin.png', 9.5);
+const fmtDay = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const cells = [
+  { label: 'Projects', value: stats.projects, note: 'each with its own repo' },
+  { label: 'Commits', value: stats.commits, note: 'across four repos' },
+  { label: 'Days', value: stats.window.days, note: `${fmtDay(stats.window.from)} – ${fmtDay(stats.window.to)}` },
+  { label: 'Tests', value: stats.testsDeclared, note: 'test functions written' },
+];
+const MONO = { w: 150, d: 50 };
+// x, z, height, yaw (design px); they stand in front of the hero copy's lower edge
+const monoPos: [number, number, number, number][] = [
+  [200, 200, 210, 10],
+  [375, 130, 250, 6],
+  [550, 60, 190, 2],
+  [720, -10, 230, -3],
+];
+// survey posts, one per exhibit stop (journey.ts moves each to its column)
+const posts = ['01', '02', '03', '04'];
+---
+
+<div class="stage" aria-hidden="true" data-stage>
+  <div class="world" data-world>
+    {RIDGES.map((r, n) => {
+      const s = 1 + (-r.z / 2600) * 0.8; // a modest pre-scale: far ridges stay wide enough to cover the journey
+      return (
+        <img
+          class="ridge"
+          src={`/terrain/ridge-${n}.svg`}
+          alt=""
+          width="9000"
+          height="700"
+          decoding="async"
+          loading={n < 2 ? 'lazy' : 'eager'}
+          style={`top:${GY - 700}px;transform:translateZ(${r.z}px) scale(${s.toFixed(3)});`}
+        />
+      );
+    })}
+    <div class="ground" style={`top:${GY - 3600}px`}></div>
+
+    {cells.map((c, i) => {
+      const [x, z, h, yaw] = monoPos[i]!;
+      return (
+        <div class="monolith" data-mono style={`left:${x}px;top:${GY - h}px;width:${MONO.w}px;height:${h}px;transform:translateZ(${z}px) rotateY(${yaw}deg)`}>
+          <div class="mf m-front" style={`width:${MONO.w}px;height:${h}px;transform:translateZ(${MONO.d / 2}px)`}>
+            <span class="m-label">{c.label}</span>
+            <span class="m-num" data-count={c.value}>{c.value.toLocaleString('en-GB')}</span>
+            <span class="m-note">{c.note}</span>
+            <span class="m-ticks"></span>
+          </div>
+          <div class="mf m-side" style={`left:${(MONO.w - MONO.d) / 2}px;width:${MONO.d}px;height:${h}px;transform:rotateY(90deg) translateZ(${MONO.w / 2}px)`}></div>
+          <div class="mf m-side m-side-l" style={`left:${(MONO.w - MONO.d) / 2}px;width:${MONO.d}px;height:${h}px;transform:rotateY(-90deg) translateZ(${MONO.w / 2}px)`}></div>
+          <div class="mf m-top" style={`top:${(h - MONO.d) / 2}px;width:${MONO.w}px;height:${MONO.d}px;transform:rotateX(90deg) translateZ(${h / 2}px)`}></div>
+          <div class="m-shadow" style={`top:${h - 10}px;width:${MONO.w + 70}px`}></div>
+        </div>
+      );
+    })}
+
+    <div class="hero-spot" data-hero-spot style={`top:${GY}px`}>
+      <div class="platform">
+        <div class="pring p1"></div>
+        <div class="pring p2"></div>
+        <div class="pring p3"></div>
+        <div class="pticks"></div>
+      </div>
+      <div class="contact"></div>
+      <div class="figure" data-figure>
+        <div class="rig" data-rig>
+          {parts.map((p) => (
+            <div class={`part ${p.name}`} data-part={p.name} style={p.style}>
+              {p.boxes.map((b) => (
+                <div class="box" style={b.style}>
+                  {b.faces.map((f) => <div class="face" style={f.style}></div>)}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {posts.map((n) => (
+      <div class="post" data-post={n} style={`top:${GY - 190}px`}>
+        <div class="post-f pf-front"><span>{n}</span></div>
+        <div class="post-f pf-side"></div>
+        <div class="post-f pf-top"></div>
+        <div class="post-flag"></div>
+        <div class="post-shadow"></div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  :global(html:not(.h-mode)) .monolith, :global(html:not(.h-mode)) .post { display: none; }
+  .stage {
+    position: absolute;
+    inset: 0;
+    perspective: 1200px;
+    perspective-origin: 50% 30%;
+    overflow: hidden;
+  }
+  .world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 9000px;
+    height: 900px;
+    transform-style: preserve-3d;
+  }
+  .ridge {
+    position: absolute;
+    left: -2000px;
+    width: 9000px;
+    height: 700px;
+    transform-origin: 50% 100%;
+    max-width: none;
+  }
+  .ground {
+    /* a plane through the ground line: 3600 px recede to the horizon, 800 px come towards the camera.
+       Kept under ~64 Mpx so the GPU does not drop the layer. */
+    position: absolute;
+    left: -2500px;
+    width: 13500px;
+    height: 4400px;
+    background: var(--paper-2) url('/terrain/ground.svg') 0 0 / 1600px 1100px repeat;
+    transform-origin: 50% 3600px;
+    transform: rotateX(90deg);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 60%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 60%);
+  }
+
+  /* monoliths: card-stock boxes, red-lit top */
+  .monolith { position: absolute; transform-style: preserve-3d; transform-origin: 50% 100%; }
+  .mf { position: absolute; left: 0; top: 0; backface-visibility: hidden; }
+  .m-front {
+    display: grid; align-content: start; gap: 5px; padding: 16px 14px; background: var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--stroke); overflow: hidden;
+  }
+  .m-side { background: var(--paper-3); box-shadow: inset 0 0 0 1.5px var(--stroke); }
+  .m-side-l { background: var(--paper-2); }
+  .m-top { background: var(--spot); box-shadow: inset 0 0 0 1.5px var(--stroke); }
+  .m-label { font: 500 12px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--spot-label); }
+  .m-num { font: 900 84px/0.9 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .m-note { font: 500 12px/1.3 var(--font-text); color: var(--ink-2); }
+  .m-ticks {
+    position: absolute; left: 14px; right: 14px; bottom: 12px; height: 10px;
+    background: repeating-linear-gradient(to right, var(--ink-3) 0 1px, transparent 1px 8px) bottom / 100% 5px no-repeat,
+      repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 40px) bottom / 100% 10px no-repeat;
+  }
+  .m-shadow {
+    position: absolute; left: -35px; height: 120px; transform-origin: 50% 0; transform: rotateX(90deg);
+    background: radial-gradient(closest-side, rgb(var(--shadow-rgb) / 0.4), transparent);
+  }
+
+  /* the skin on its platform */
+  .hero-spot { position: absolute; left: 1100px; width: 0; height: 0; transform-style: preserve-3d; }
+  .platform { position: absolute; transform-style: preserve-3d; }
+  .pring { position: absolute; border-radius: 50%; transform: translate(-50%, -50%) rotateX(90deg); }
+  .p1 { width: 560px; height: 560px; background: var(--card); border: 3px solid var(--ink); }
+  .p2 { width: 450px; height: 450px; border: 2px dashed var(--ink-3); transform: translate(-50%, -50%) rotateX(90deg) translateZ(1px); }
+  .p3 { width: 320px; height: 320px; background: var(--spot); border: 3px solid var(--ink); transform: translate(-50%, -50%) rotateX(90deg) translateZ(2px); }
+  .pticks {
+    position: absolute; width: 640px; height: 640px; border-radius: 50%; transform: translate(-50%, -50%) rotateX(90deg);
+    background: repeating-conic-gradient(var(--ink) 0 0.45deg, transparent 0.45deg 6deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 91%, #000 92%, #000 99%, transparent 100%);
+    mask-image: radial-gradient(closest-side, transparent 91%, #000 92%, #000 99%, transparent 100%);
+  }
+  .contact {
+    position: absolute; width: 260px; height: 46px; margin: -23px 0 0 -130px; border-radius: 50%;
+    background: rgb(var(--shadow-rgb) / 0.45); filter: blur(12px); transform: translateZ(3px);
+  }
+  .figure { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transform: rotateY(-28deg); }
+  .rig, .part, .box { position: absolute; transform-style: preserve-3d; }
+  .rig { left: 0; top: 0; width: 0; height: 0; }
+  .face { position: absolute; backface-visibility: hidden; image-rendering: pixelated; }
+
+  /* survey posts: a squared ink post with the exhibit number and a red flag */
+  .post { position: absolute; left: 0; width: 70px; height: 190px; transform-style: preserve-3d; transform: translateZ(-120px); }
+  .post-f { position: absolute; backface-visibility: hidden; box-shadow: inset 0 0 0 1.5px var(--stroke); }
+  .pf-front { inset: 0; background: var(--card); display: grid; place-items: start center; padding-top: 10px; transform: translateZ(18px); }
+  .pf-front span { font: 900 46px/1 var(--font-display); color: var(--ink); }
+  .pf-side { top: 0; left: 52px; width: 36px; height: 190px; background: var(--paper-3); transform: rotateY(90deg); transform-origin: 0 0; }
+  .pf-top { left: 0; top: -18px; width: 70px; height: 36px; background: var(--ink); transform: rotateX(90deg); transform-origin: 50% 100%; }
+  .post-flag {
+    position: absolute; left: 70px; top: 6px; width: 54px; height: 34px; background: var(--spot);
+    clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateZ(18px);
+  }
+  .post-shadow {
+    position: absolute; left: -40px; top: 180px; width: 160px; height: 90px; transform-origin: 50% 0; transform: rotateX(90deg);
+    background: radial-gradient(closest-side, rgb(var(--shadow-rgb) / 0.4), transparent);
+  }
+</style>
