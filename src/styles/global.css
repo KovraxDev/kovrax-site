@@ -156,3 +156,9 @@ a:hover {
     display: none;
   }
 }
+
+/* landscape mode: the pinned journey is viewport-wide; never let a classic scrollbar add a sideways scroll */
+html.h-mode,
+html.h-mode body {
+  overflow-x: clip;
+}

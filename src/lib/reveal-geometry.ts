@@ -47,7 +47,7 @@ export function rhythmGrid(rhythm: number[][]) {
   return {
     rows,
     hours: Array.from({ length: 24 }, (_, h) => (h % 6 === 0 ? String(h).padStart(2, '0') : '')),
-    peakDay: `${WEEKDAYS[peak]}s`,
+    peakDay: ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'][peak]!,
   };
 }
 
@@ -107,4 +107,32 @@ export function timeline(projects: Project[], winDays: string[], linesOverTime: 
     path += ` L${i * 100} ${y(d.net)} L${(i + 1) * 100} ${y(d.net)}`;
   });
   return { rows, netPath: path, netW };
+}
+
+/** The window's days, magnified: Monday-first weeks with blanks before the first day. */
+export function windowGrid(days: { date: string; count: number }[], win: Stats['window']) {
+  const byDate = new Map(days.map((d) => [d.date, d.count]));
+  const list = daysOf(win.from, win.to).map((date) => ({ date, count: byDate.get(date) ?? 0, day: Number(date.slice(8, 10)) }));
+  const max = Math.max(1, ...list.map((d) => d.count));
+  const lead = list.length ? (new Date(num(list[0]!.date) * DAY).getUTCDay() + 6) % 7 : 0;
+  return {
+    lead,
+    max,
+    cells: list.map((d) => ({ ...d, lv: d.count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((4 * d.count) / max))) })),
+    weekdays: WEEKDAYS.map((w) => w.slice(0, 1)),
+  };
+}
+
+/** Commits per weekday (Mon..Sun), for bars. */
+export function weekdayTotals(rhythm: number[][]) {
+  const totals = rhythm.map((r, i) => ({ day: WEEKDAYS[i]!, n: r.reduce((a, b) => a + b, 0) }));
+  const max = Math.max(1, ...totals.map((t) => t.n));
+  return totals.map((t) => ({ ...t, w: round2(t.n / max) }));
+}
+
+/** Code + test lines per language across all projects, biggest first. */
+export function languageTotals(projects: Project[]) {
+  const all: Record<string, number> = {};
+  for (const p of projects) for (const [l, n] of Object.entries(p.code.byLanguage)) all[l] = (all[l] ?? 0) + n;
+  return Object.entries(all).sort((a, b) => b[1] - a[1]).map(([lang, lines]) => ({ lang, lines }));
 }

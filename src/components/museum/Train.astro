@@ -1,0 +1,89 @@
+---
+// The train: an engraved, printed-paper locomotive and one carriage, side view, facing right. The wheels and the smoke
+// puffs are separate elements so museum.ts can turn and move them with plain transforms. Decorative.
+import { M } from './layout';
+
+const { w, h } = M.train;
+// wheel centres and radii (train coordinates, y down; rails at y = h)
+const wheels = [
+  { x: 70, r: 20 }, { x: 118, r: 20 }, { x: 302, r: 20 }, { x: 350, r: 20 },
+  { x: 495, r: 22 }, { x: 590, r: 34 }, { x: 668, r: 34 }, { x: 724, r: 16 },
+];
+const spokes = (r: number) =>
+  Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4;
+    return `M${(Math.cos(a) * 4).toFixed(1)} ${(Math.sin(a) * 4).toFixed(1)}L${(Math.cos(a) * (r - 5)).toFixed(1)} ${(Math.sin(a) * (r - 5)).toFixed(1)}`;
+  }).join('');
+const windows = Array.from({ length: 6 }, (_, i) => 30 + i * 62);
+---
+
+<div class="train" data-train style={`left:${M.train.home}px;top:${M.railY - h}px;width:${w}px;height:${h}px`} aria-hidden="true">
+  <div class="smoke" data-smoke>
+    {Array.from({ length: 7 }, () => <i></i>)}
+  </div>
+  <svg class="body" viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+    <defs>
+      <pattern id="tr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" class="hb" /><line x1="0" y1="0" x2="0" y2="6" class="hl" />
+      </pattern>
+    </defs>
+    <!-- carriage -->
+    <rect x="20" y="178" width="380" height="16" class="ink" />
+    <rect x="10" y="70" width="400" height="110" rx="6" class="card" />
+    <rect x="10" y="146" width="400" height="34" class="hatch" />
+    <path d="M4 72 Q210 38 416 72 Z" class="roof" />
+    {windows.map((x) => <rect x={x} y="88" width="44" height="42" rx="4" class="win" />)}
+    <line x1="10" y1="140" x2="410" y2="140" class="rule" />
+    <text x="210" y="168" class="name" text-anchor="middle">KOVRAX · LINE 02</text>
+    <rect x="408" y="166" width="44" height="9" class="ink" />
+
+    <!-- locomotive -->
+    <rect x="444" y="30" width="104" height="13" class="ink" />
+    <rect x="450" y="40" width="92" height="140" class="card" />
+    <rect x="466" y="58" width="58" height="46" rx="3" class="win" />
+    <rect x="450" y="140" width="92" height="40" class="hatch" />
+    <rect x="540" y="84" width="172" height="88" rx="10" class="card" />
+    <rect x="540" y="140" width="172" height="32" class="hatch" />
+    {[582, 632, 682].map((x) => <line x1={x} y1="84" x2={x} y2="172" class="rule" />)}
+    <path d="M598 86 Q612 52 626 86 Z" class="card" />
+    <path d="M674 86 L668 34 L704 34 L698 86 Z" class="ink" />
+    <rect x="662" y="24" width="48" height="12" rx="2" class="ink" />
+    <rect x="700" y="78" width="40" height="98" rx="8" class="ink" />
+    <circle cx="742" cy="66" r="8" class="spot" />
+    <rect x="540" y="170" width="206" height="7" class="ink" />
+    <rect x="734" y="172" width="22" height="26" class="spot" />
+    <path d="M742 198 L762 236 L716 236 Z" class="hatch" />
+    <rect x="588" y="197" width="84" height="9" rx="4" class="ink" />
+  </svg>
+  {wheels.map((wl) => (
+    <svg class="wheel" data-wheel={wl.r} style={`left:${wl.x - wl.r}px;top:${h - wl.r * 2 - 2}px;width:${wl.r * 2}px;height:${wl.r * 2}px`} viewBox={`${-wl.r} ${-wl.r} ${wl.r * 2} ${wl.r * 2}`}>
+      <circle r={wl.r - 1.5} class="card" />
+      <circle r={wl.r - 6} class="rim" />
+      <path d={spokes(wl.r)} class="spk" />
+      <circle r="4" class="spot" />
+    </svg>
+  ))}
+</div>
+
+<style>
+  .train { position: absolute; will-change: transform; }
+  .body, .wheel { position: absolute; left: 0; top: 0; overflow: visible; }
+  .wheel { will-change: transform; }
+  .card { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+  .ink { fill: var(--ink); }
+  .spot { fill: var(--spot); stroke: var(--ink); stroke-width: 2; }
+  .roof { fill: var(--paper-3); stroke: var(--ink); stroke-width: 2.5; }
+  .win { fill: var(--paper-2); stroke: var(--ink); stroke-width: 2; }
+  .hatch { fill: url(#tr-hatch); stroke: var(--ink); stroke-width: 2.5; }
+  .hb { fill: var(--card); }
+  .hl { stroke: var(--ink); stroke-width: 1.4; }
+  .rule { stroke: var(--ink); stroke-width: 1.5; }
+  .rim { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  .spk { stroke: var(--ink); stroke-width: 2; }
+  .name { font: 700 13px var(--font-mono); letter-spacing: 0.16em; fill: var(--ink); }
+  .smoke { position: absolute; left: 686px; top: 24px; }
+  .smoke i {
+    position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); opacity: 0; will-change: transform, opacity;
+  }
+</style>

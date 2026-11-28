@@ -1,0 +1,169 @@
+---
+// Stop 02: the museum. In landscape mode a train carries you across the landscape, through the museum doors and into
+// the hall, where Vol. I lies on a plinth under cobwebs; a gust blows them off and the book opens, a page per stretch
+// of scroll (museum.ts). Phones and reduced motion: the book's pages, stacked, with the art hidden.
+import Train from './Train.astro';
+import Facade from './Facade.astro';
+import Book from './Book.astro';
+import { M, SECTION_W, HALL_W } from './layout';
+import { web, specks } from '../../lib/cobwebs';
+import { stats, updatedStamp } from '../../lib/stats';
+
+const { pageW, pageH, top } = M.book;
+// the exhibit group rides with you; its own x = 0 sits PAD to the left of the open spread
+const PAD = 360;
+const spreadX = PAD;
+const coverX = spreadX + pageW - pageW / 2; // closed: the cover is centred where the spread will be
+const webs = [
+  web(coverX, top, 270, 0, 90, 11),
+  web(coverX + pageW, top, 210, 90, 180, 23, 6, 5),
+  web(coverX + pageW, top + pageH, 240, -90, 10, 37),
+  web(coverX, top + pageH, 160, -90, 0, 41, 5, 4),
+  web(coverX + pageW * 0.55, top - 2, 120, 20, 160, 53, 6, 4),
+];
+const dust = specks(30, pageW, pageH, 7);
+const gusts = Array.from({ length: 9 }, (_, i) => ({ y: top + 40 + i * 64 + (i % 2) * 18, w: 260 + ((i * 97) % 320) }));
+const winX = Array.from({ length: Math.floor(HALL_W / 760) }, (_, i) => 260 + i * 760);
+const stamp = updatedStamp();
+const plinthW = pageW * 2 + 80;
+---
+
+<section class="col museum" aria-labelledby="museum-h" data-museum data-col="museum" style={`--sw:${SECTION_W}px`}>
+  <div class="v-intro">
+    <p class="caps">Stop 02 · The museum of the {stats.window.days} days</p>
+    <p class="v-lede">Vol. I, every number from git, bound as a book.</p>
+  </div>
+
+  <!-- hall interior: covers the landscape while you're inside -->
+  <div class="hall" data-world-freeze style={`left:${M.hall.x}px;width:${HALL_W}px`} aria-hidden="true">
+    <svg viewBox={`0 0 ${HALL_W} ${M.H}`} width={HALL_W} height={M.H}>
+      <rect width={HALL_W} height={M.H} class="h-wall" />
+      <rect y="0" width={HALL_W} height="44" class="h-cornice" />
+      <line x1="0" x2={HALL_W} y1="58" y2="58" class="h-rule" />
+      {winX.map((x) => (
+        <g>
+          <path d={`M${x} 560V250A150 150 0 0 1 ${x + 300} 250V560Z`} class="h-win" />
+          <path d={`M${x + 150} 100V560M${x} 330H${x + 300}M${x} 450H${x + 300}`} class="h-bar" />
+          <path d={`M${x - 18} 580V250A168 168 0 0 1 ${x + 318} 250V580`} class="h-mould" />
+        </g>
+      ))}
+      <rect y="640" width={HALL_W} height={M.railY - 640} class="h-wains" />
+      {Array.from({ length: Math.ceil(HALL_W / 120) }, (_, i) => <line x1={i * 120} x2={i * 120} y1="652" y2={M.railY - 12} class="h-panel" />)}
+      <rect y={M.railY} width={HALL_W} height={M.H - M.railY} class="h-floor" />
+      {Array.from({ length: Math.ceil(HALL_W / 90) + 6 }, (_, i) => <line x1={i * 90} x2={i * 90 - 60} y1={M.railY} y2={M.H} class="h-tile" />)}
+      <!-- the way out: a pilaster closing the hall -->
+      <rect x={HALL_W - 70} y="0" width="70" height={M.H} class="h-pil" />
+      {[18, 35, 52].map((f) => <line x1={HALL_W - 70 + f} x2={HALL_W - 70 + f} y1="70" y2={M.H - 30} class="h-panel" />)}
+    </svg>
+  </div>
+
+  <!-- the dark inside, seen through the doorway -->
+  <div class="doorway" style={`left:${M.facade.x + M.facade.door.cx - M.facade.door.w / 2}px;top:${M.facade.door.top}px;width:${M.facade.door.w}px;height:${M.railY - M.facade.door.top}px`} aria-hidden="true"></div>
+
+  <div class="rails" style={`width:${M.park + M.train.w + 70}px;top:${M.railY - 4}px`} aria-hidden="true"></div>
+  <div class="buffer" style={`left:${M.park + M.train.w + 40}px;top:${M.railY - 52}px`} aria-hidden="true"></div>
+
+  <Train />
+  <Facade />
+
+  <!-- the exhibit: placard, plinth, rope, the book and its cobwebs; rides with you while the book opens -->
+  <div class="exhibit" data-exhibit style={`--ex:${M.book.home - PAD}px`}>
+    <div class="placard" aria-hidden="true">
+      <p class="caps">Exhibit 00</p>
+      <p class="pl-t">Vol. I · The numbers</p>
+      <p class="pl-s">Bound from git at build time. {stamp.text}.</p>
+      <p class="pl-s pl-dnt">Please do not touch. Scroll to dust it off.</p>
+    </div>
+    <div class="plinth" style={`left:${spreadX - 40}px;top:${top + pageH + 22}px;width:${plinthW}px`} aria-hidden="true">
+      <span class="pl-top"></span>
+    </div>
+    <div class="book-wrap" style={`--bx:${spreadX}px;--by:${top}px`}>
+      <Book />
+    </div>
+    <div class="rope" style={`left:${spreadX - 140}px;width:${plinthW + 200}px`} aria-hidden="true">
+      <i class="post p-l"></i><i class="post p-r"></i>
+      <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 2 Q50 22 100 2" /></svg>
+    </div>
+
+    <div class="cobwebs" aria-hidden="true">
+      {webs.map((wb) => (
+        <svg class="web" data-web style={`left:${wb.x - wb.R}px;top:${wb.y - wb.R}px;width:${wb.R * 2}px;height:${wb.R * 2}px`} viewBox={`${-wb.R} ${-wb.R} ${wb.R * 2} ${wb.R * 2}`}>
+          <path d={wb.d} class="w-under" />
+          <path d={wb.d} />
+        </svg>
+      ))}
+      {dust.map((d) => (
+        <i class="speck" data-speck data-dx={d.dx} data-dy={d.dy} data-r={d.r} style={`left:${coverX + d.x}px;top:${top + d.y}px;width:${d.s}px;height:${d.s}px`}></i>
+      ))}
+      {gusts.map((g, i) => (
+        <svg class="gust" data-gust style={`top:${g.y}px;width:${g.w}px`} viewBox="0 0 400 44" preserveAspectRatio="none">
+          <path d={i % 3 === 0 ? 'M0 28 C80 10 150 38 230 22 S350 8 372 18 c18 8 12 -20 -4 -14 c-10 4 -4 14 6 8' : 'M0 26 C80 8 150 36 230 20 S360 6 400 16'} />
+        </svg>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .museum { position: relative; padding: var(--s-12) var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); overflow-x: clip; }
+  .v-intro { display: grid; gap: var(--s-2); }
+  .v-lede { font: 800 var(--fs-39) / 1 var(--font-display); text-transform: uppercase; }
+  .hall, .doorway, .rails, .buffer, .museum :global(.train), .museum :global(.facade), .placard, .plinth, .rope, .cobwebs { display: none; }
+  .exhibit { position: relative; }
+  .book-wrap { position: relative; }
+
+  /* ================= landscape mode ================= */
+  :global(.h-mode) .museum { display: block; flex: none; width: var(--sw); height: 900px; padding: 0; }
+  :global(.h-mode) .v-intro { display: none; }
+  :global(.h-mode) .museum :global(.train), :global(.h-mode) .museum :global(.facade) { display: block; }
+  :global(.h-mode) .hall { display: block; position: absolute; top: 0; height: 900px; }
+  :global(.h-mode) .hall svg { display: block; }
+  .h-wall { fill: var(--paper-2); }
+  .h-cornice { fill: var(--paper-3); }
+  .h-rule { stroke: var(--ink); stroke-width: 2; }
+  .h-win { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+  .h-bar { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .h-mould { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+  .h-wains { fill: var(--paper-3); }
+  .h-panel { stroke: var(--ink-3); stroke-width: 1.2; }
+  .h-floor { fill: var(--paper); }
+  .h-tile { stroke: var(--rule); stroke-width: 1.5; }
+  .h-pil { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+
+  :global(.h-mode) .doorway { display: block; position: absolute; background: var(--ink-2); border-radius: 165px 165px 0 0 / 165px 165px 0 0; }
+  :global(.h-mode) .rails {
+    display: block; position: absolute; left: 0; height: 26px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 4px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 9px / 100% 2px no-repeat,
+      repeating-linear-gradient(to right, var(--ink-2) 0 14px, transparent 14px 34px) 0 12px / 100% 10px no-repeat;
+  }
+  :global(.h-mode) .buffer { display: block; position: absolute; width: 30px; height: 56px; background: var(--spot); box-shadow: inset 0 0 0 2.5px var(--ink), 6px 0 0 var(--ink); }
+
+  :global(.h-mode) .exhibit { position: absolute; left: var(--ex); top: 0; width: 1px; height: 900px; will-change: transform; }
+  :global(.h-mode) .book-wrap { position: absolute; left: var(--bx); top: var(--by); }
+  :global(.h-mode) .placard {
+    display: grid; gap: 6px; position: absolute; left: 0; top: 540px; width: 240px; padding: 16px 18px; background: var(--card);
+    box-shadow: inset 0 0 0 2px var(--ink), 5px 5px 0 var(--ink-3);
+  }
+  .placard .caps { color: var(--spot-label); }
+  .pl-t { font: 800 22px/1 var(--font-display); text-transform: uppercase; }
+  .pl-s { font-size: 12px; color: var(--ink-2); line-height: 1.35; }
+  .pl-dnt { color: var(--ink); font-weight: 600; }
+  :global(.h-mode) .plinth { display: block; position: absolute; height: 200px; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--ink); }
+  .pl-top { position: absolute; left: -16px; right: -16px; top: -14px; height: 18px; background: var(--paper-3); box-shadow: inset 0 0 0 2.5px var(--ink); }
+  :global(.h-mode) .rope { display: block; position: absolute; top: 790px; height: 110px; }
+  .rope svg { position: absolute; left: 10px; right: 10px; top: 6px; width: calc(100% - 20px); height: 40px; overflow: visible; }
+  .rope path { fill: none; stroke: var(--spot); stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .post { position: absolute; top: 0; width: 14px; height: 110px; background: var(--ink); border-radius: 7px 7px 0 0; }
+  .p-l { left: 0; }
+  .p-r { right: 0; }
+
+  :global(.h-mode) .cobwebs { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .web { position: absolute; overflow: visible; will-change: transform, opacity; }
+  .web path { fill: none; stroke: var(--card); stroke-width: 1.3; opacity: 0.9; }
+  .web path.w-under { stroke: var(--ink-3); stroke-width: 2.6; opacity: 0.35; }
+  .speck { position: absolute; border-radius: 50%; background: var(--paper-3); opacity: 0; will-change: transform, opacity; }
+  .gust { position: absolute; left: -400px; height: 44px; overflow: visible; opacity: 0; will-change: transform, opacity; }
+  .gust path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+</style>

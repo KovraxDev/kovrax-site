@@ -2,13 +2,20 @@
 // (the ridges parallax by real perspective), register that tween so in-track "first view" triggers work, keep a HUD.
 // Intro: ridges and monoliths rise, the figure turns and waves. Nothing animates perspective (it forces re-rasterising).
 // Vertical mode: the landscape is a still banner behind the hero (gentle intro only, none with reduced motion).
-import { gsap, ScrollTrigger, checkFirstViews, countUp, reducedMotion, horizontal, setContainerAnimation, startSmoothScroll } from '../../lib/motion';
+import { gsap, ScrollTrigger, checkFirstViews, countUp, emitJourneyX, reducedMotion, horizontal, setContainerAnimation, startSmoothScroll } from '../../lib/motion';
 
 const DESIGN_H = 900;
 
 function measure(): { u: number; vwd: number } {
   const u = Math.min(1.3, Math.max(0.6, window.innerHeight / DESIGN_H));
   return { u, vwd: window.innerWidth / u };
+}
+
+/** An element's left edge in the coordinates of an ancestor (sums offsetLeft up the chain). */
+function offsetIn(el: HTMLElement, ancestor: HTMLElement): number {
+  let x = 0;
+  for (let e: HTMLElement | null = el; e && e !== ancestor; e = e.offsetParent as HTMLElement | null) x += e.offsetLeft;
+  return x;
 }
 
 function countAll(tl: gsap.core.Timeline, els: HTMLElement[], at: number): void {
@@ -26,14 +33,21 @@ export function initJourney(): void {
   const H = horizontal();
 
   // ---- layout ----
+  let freeze = { from: 0, len: 0 };
+  const skipped = (x: number) => Math.min(Math.max(x - freeze.from, 0), freeze.len);
+  const worldX = (x: number) => x - skipped(x);
   const layout = () => {
     if (H) {
       const { u, vwd } = measure();
       root.style.setProperty('--u', String(u));
       root.style.setProperty('--vwd', `${vwd}px`);
       spot.style.left = `${vwd * 0.72}px`;
-      // survey post 01 stands by its exhibit; 02–04 along the "next stops" column
-      const at = (el: HTMLElement | null) => (el ? el.offsetLeft : 0);
+      // the world stands still while an opaque interior (the museum hall) fills the screen, so the landscape
+      // doesn't need to be as long as the track: freeze = [from, from + len] in track x
+      const fz = track.querySelector<HTMLElement>('[data-world-freeze]');
+      freeze = fz ? { from: offsetIn(fz, track), len: Math.max(0, fz.offsetWidth - vwd) } : { from: 0, len: 0 };
+      // survey post 01 stands by its exhibit; 02–04 along the "next stops" column (in world x)
+      const at = (el: HTMLElement | null) => (el ? worldX(el.offsetLeft) : 0);
       const stride = track.querySelector<HTMLElement>('[data-col="01"]');
       const end = track.querySelector<HTMLElement>('.c-end');
       const posts = [...world.querySelectorAll<HTMLElement>('[data-post]')];
@@ -91,13 +105,26 @@ export function initJourney(): void {
   const hudFill = journey.querySelector<HTMLElement>('[data-hud-fill]')!;
   const stops = [
     { at: 0, label: '00 · kovrax' },
-    { at: () => track.querySelector<HTMLElement>('[data-col="spec"]')!.offsetLeft, label: 'Spec · the numbers' },
-    { at: () => track.querySelector<HTMLElement>('[data-col="01"]')!.offsetLeft, label: '01 · Stride' },
+    { at: () => track.querySelector<HTMLElement>('[data-col="museum"]')!.offsetLeft, label: '02 · All aboard' },
+    { at: () => freeze.from, label: '02 · The museum' },
+    { at: () => track.querySelector<HTMLElement>('[data-col="01"]')!.offsetLeft, label: '03 · Stride' },
     { at: () => track.querySelector<HTMLElement>('.c-end')!.offsetLeft, label: 'Next stops' },
   ];
-  const tween = gsap.to([track, world], {
+  const setWorld = gsap.quickSetter(world, 'x', 'px');
+  // everything that follows the camera reads the track's actual x (scrub eases it behind the scroll)
+  let lastX = NaN;
+  const sync = () => {
+    const x = -Number(gsap.getProperty(track, 'x'));
+    if (x === lastX) return;
+    lastX = x;
+    setWorld(-worldX(x));
+    emitJourneyX(x, measure().vwd);
+    checkFirstViews();
+  };
+  const tween = gsap.to(track, {
     x: () => -distance(),
     ease: 'none',
+    onUpdate: sync,
     scrollTrigger: {
       trigger: journey,
       pin: true,
@@ -107,16 +134,18 @@ export function initJourney(): void {
       invalidateOnRefresh: true,
       onUpdate: (st) => {
         hudFill.style.width = `${st.progress * 100}%`;
-        const x = st.progress * distance() + measure().vwd * 0.5;
+        const x = st.progress * distance() + measure().vwd * 0.7;
         let label = stops[0]!.label;
         for (const s of stops) if (x >= (typeof s.at === 'function' ? s.at() : s.at)) label = s.label;
         if (hudLabel.textContent !== label) hudLabel.textContent = label;
-        if (st.progress > 0.35) idle.pause(); else idle.play();
-        checkFirstViews();
+        if (st.progress > 0.12) idle.pause(); else idle.play();
+        sync();
       },
     },
   });
   setContainerAnimation(tween);
+  ScrollTrigger.addEventListener('refresh', () => { lastX = NaN; sync(); });
+  gsap.ticker.add(sync); // cheap when nothing moved; catches scrub frames that fire no callback
 
   // the figure turns to watch you leave
   gsap.to(figure, { rotationY: 40, ease: 'none', scrollTrigger: { trigger: journey, start: 'top top', end: () => `+=${measure().vwd * measure().u * 0.8}`, scrub: 1 } });

@@ -133,3 +133,45 @@ describe('parseNumstatLog', () => {
     assert.equal(recs[2]!.additions, 5);
   });
 });
+
+describe('book geometry', async () => {
+  const g = await import('../../src/lib/reveal-geometry.ts');
+  it('heatmap levels, window flags and Monday-first lead', () => {
+    const days = [
+      { date: '2026-11-08', count: 0 }, // Sunday → lead 6
+      { date: '2026-11-09', count: 4 },
+      { date: '2026-11-10', count: 1 },
+    ];
+    const h = g.heatmap(days, { from: '2026-11-09', to: '2026-11-10', days: 2 });
+    assert.equal(h.lead, 6);
+    assert.deepEqual(h.cells.map((c) => [c.lv, c.win]), [[0, false], [4, true], [1, true]]);
+    assert.equal(h.cols, 2);
+  });
+  it('rhythm dots: area ∝ commits, empty stays 0', () => {
+    const r = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+    r[2]![20] = 4;
+    r[2]![21] = 1;
+    const out = g.rhythmGrid(r);
+    assert.equal(out.rows[2]!.cells[20], 1);
+    assert.equal(out.rows[2]!.cells[21], 0.5);
+    assert.equal(out.peakDay, 'Wednesdays');
+  });
+  it('language rows: bars relative to the biggest project, four fills then other', () => {
+    const p = (title: string, byLanguage: Record<string, number>) => ({ title, code: { byLanguage } }) as never;
+    const out = g.languageRows([p('A', { Python: 100, CSS: 10 }), p('B', { Java: 50, Kotlin: 5, SQL: 1, Shell: 1, GLSL: 1 })]);
+    assert.equal(out.rows[0]!.title, 'A');
+    assert.equal(out.rows[0]!.width, 1);
+    assert.equal(out.rows[1]!.width, 0.53);
+    assert.deepEqual(out.key.map((k) => k.label).slice(0, 4), ['Python', 'Java', 'CSS', 'Kotlin']);
+    assert.equal(out.rows[1]!.segs.at(-1)!.fill, 4);
+  });
+  it('window grid and weekday totals', () => {
+    const w = g.windowGrid([{ date: '2026-11-09', count: 3 }], { from: '2026-11-08', to: '2026-11-10', days: 3 });
+    assert.equal(w.lead, 6);
+    assert.deepEqual(w.cells.map((c) => c.count), [0, 3, 0]);
+    const r = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+    r[0]![1] = 2;
+    r[6]![5] = 4;
+    assert.deepEqual(g.weekdayTotals(r).map((t) => t.w), [0.5, 0, 0, 0, 0, 0, 1]);
+  });
+});

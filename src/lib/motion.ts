@@ -68,6 +68,16 @@ export function startSmoothScroll(): void {
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 
+// The journey's camera position (design px along the track) for scenes that are pure functions of it.
+type XListener = (x: number, vwd: number) => void;
+const xListeners: XListener[] = [];
+export function onJourneyX(fn: XListener): void {
+  xListeners.push(fn);
+}
+export function emitJourneyX(x: number, vwd: number): void {
+  for (const f of xListeners) f(x, vwd);
+}
+
 /** Count `el` up from 0 to its data-count on `tl` at `at` (en-GB grouping, optional data-prefix). */
 export function countUp(tl: gsap.core.Timeline, el: HTMLElement, at: number, duration = 1.3): void {
   const end = Number(el.dataset.count);

@@ -3,7 +3,7 @@
 Tick `[x]` only when built **and** checked **and** committed.
 
 ## Now
-- [ ] M2: build-time data script + stat reveal (needs: owner creates a read-only GitHub token)
+- [ ] M2: build-time data script + the museum stop. Built, tested on fixtures and committed; **left: the first live run** once the owner's read-only token is in `.env` (`npm run data`), then check the numbers against the seed.
 
 ## Next
 - [ ] M3: Mod Updater exhibit
@@ -14,6 +14,7 @@ Tick `[x]` only when built **and** checked **and** committed.
 - [ ] M8: perf/a11y gates, links, launch
 
 ## Done
+- [x] M2 (all but the live run): `scripts/build-data.ts` (npm prebuild) pulls commits, releases, languages, the contribution calendar and HEAD tarballs; counts lines and declared tests with `excludeGlobs`; derives totals, streak, busiest day, rhythm, lines over time and speed stories; writes `data/generated/stats.json`. Fallbacks live → last good `/data/stats.json` from the deployed site (`SITE_URL`) → seed, never failing. Privacy by construction (no messages, SHAs, file names or code in any record; private repos dates only, no tag names). Seed computed from local git by `scripts/make-seed.ts`. `postbuild` scans dist/ for token-like strings. 44 unit tests on fixtures (`npm test`, node:test, no new dependencies). Hero and monoliths read the generated stats with an "Updated …" stamp. **Stop 02, the museum:** a train rides with you across the landscape and through the museum doors, parks in the hall; Vol. I lies on a plinth under cobwebs, a gust blows them off, the cover opens and three pages turn (numbers count up, calendar prints cell by cell with the 21 days magnified, rhythm, language bars, timeline + ledger, speed stamps, honesty footnotes). All scroll-driven and reversible. Phones: the pages stacked; reduced motion: final states. Checked at 1440×900, 1440×540 (vertical) and 375×812, no overflow. First-view JS ≈ 55 KB gz. **Not yet checked:** reduced motion in a real browser setting, frame rate in a real browser, Lighthouse, axe.
 - [x] M1: hero + Stride exhibit. Hero: CSS 3D set generated at build time (skin model, contour wall, hatched slab, dotted floor, platform rings, contact shadow), scroll-scrubbed camera orbit, pointer parallax, idle figure, count-up spec block on seed stats. Stride: 12-month PMC drawn at build time from the synthetic athlete, scrubber (range input, pointer, keys), three scripted questions with real tool output and provenance cards, typical-vs-Stride toggle (typical side labelled illustrative), injection-name strip, sourced facts ledger. Checked at 1440×900 and 375×812, no overflow. First-view JS ≈ 52 KB gz. Design sheet moved to /system. **Not yet checked:** reduced motion in a real browser setting, Lighthouse, axe (needs Playwright).
 - [x] M0: Astro 7 + React 19 + TS scaffold (static), tokens, self-hosted fonts, print linework kit (crop marks, registration mark, tick rule, hatching, halftone, contours, dimension line), design-system sheet at `/`. Checked at 1440×900 and 375×812, no horizontal overflow.
 
@@ -41,6 +42,16 @@ Tick `[x]` only when built **and** checked **and** committed.
 
 - 2026-11-28: Performance (owner saw ~2 fps): never animate `perspective-origin` (every 3D layer re-rasterises each frame); no blend modes on the full-screen grain; skin faces shaded with flat colour layers, not `filter` + 999px inset shadows; ground and ridge layers smaller and unmasked; the moving world is `will-change: transform`. Owner to re-test in a real browser.
 
+- 2026-11-28: M2 needs no new dependencies: Node 24 runs the TypeScript scripts directly, `node:test` runs the tests, and a small tar reader + glob matcher replace packages. `scripts/` and `tests/` are left out of `astro check` (no @types/node installed).
+- 2026-11-28: The seed is computed from local git with the same code as the live script (`npm run seed -- stride=… ModUpdater=… java-injection-poc=… kovtils=…`), not typed. Lines written = +94,371 / −6,283 after exclusions (the plan's 107,210 counted everything).
+- 2026-11-28: Merge commits count as commits but not as lines (their diff repeats the merged branch). Speed stories show only clusters of ≥10 commits: Switchboard's 7-in-an-hour follows work done before its first commit (plan §0 #7).
+- 2026-11-28: Private repos: speed-story times are cut to dates and release tag names are dropped; a test checks the committed seed too.
+- 2026-11-28: The stat reveal is a museum, not a spec sheet (owner: "a train ride into the museum, blow off cobwebs, a 3D book that shows the data, very over the top"). Scenes are pure functions of the journey's x, so scrolling back rewinds them. The world stands still while the opaque hall fills the screen, so the landscape stays ≈12k px (ground 12,500 × 3,400 ≈ 42 Mpx, under the 3D layer limit).
+- 2026-11-28: `onFirstView` also fires by position: triggers inside the horizontal container were missed when the page loaded already scrolled past them (affected Stride too).
+- 2026-11-28: The "Updated" stamp says "(using last good data)" or "(using seed data from local git)" when not live, so the two fallbacks are told apart.
+
 ## Backlog
 - Trim font subsets (latin only) if the CSS budget gets tight.
 - Playwright + axe + Lighthouse CI (needs browser download; ask first).
+- `@types/node` (dev, types only) so `astro check` can cover `scripts/` and `tests/` (ask first).
+- Set `SITE_URL` in Vercel once the site has a URL, so builds can fall back to the last good stats.

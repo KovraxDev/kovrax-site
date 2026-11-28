@@ -37,7 +37,7 @@ const posts = ['01', '02', '03', '04'];
           class="ridge"
           src={`/terrain/ridge-${n}.svg`}
           alt=""
-          width="7000"
+          width="10000"
           height="700"
           decoding="async"
           loading={n < 2 ? 'lazy' : 'eager'}
@@ -113,7 +113,7 @@ const posts = ['01', '02', '03', '04'];
     position: absolute;
     left: 0;
     top: 0;
-    width: 9000px;
+    width: 12000px;
     height: 900px;
     transform-style: preserve-3d;
     will-change: transform; /* moved by the journey every frame: keep it on the compositor */
@@ -121,7 +121,7 @@ const posts = ['01', '02', '03', '04'];
   .ridge {
     position: absolute;
     left: -1500px;
-    width: 7000px;
+    width: 10000px;
     height: 700px;
     transform-origin: 50% 100%;
     max-width: none;
@@ -131,7 +131,7 @@ const posts = ['01', '02', '03', '04'];
        No mask: masks on huge 3D layers are expensive, and the far ridge hides the far edge. */
     position: absolute;
     left: -1500px;
-    width: 10000px;
+    width: 12500px; /* 12500 × 3400 ≈ 42 Mpx: under the ~64 Mpx a 3D layer can take */
     height: 3400px;
     background: var(--paper-2) url('/terrain/ground.svg') 0 0 / 1600px 1100px repeat;
     transform-origin: 50% 2800px;

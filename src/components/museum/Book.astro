@@ -1,0 +1,455 @@
+---
+// Vol. I: the numbers as a 3D book. Four leaves turn on a spine (front face = right page, back face = the next left
+// page); the last right page is fixed. In DOM order the faces read cover, 1L, 1R, 2L, 2R … so the vertical layout
+// (phones, reduced motion) simply stacks them. Every figure comes from stats.json; the HTML holds the final state.
+import TickRule from '../print/TickRule.astro';
+import CropMarks from '../print/CropMarks.astro';
+import { speedStories } from '../../../config/site';
+import { stats, fmtDay, fmtNum, updatedStamp } from '../../lib/stats';
+import { daysOf, heatmap, languageRows, languageTotals, rhythmGrid, timeline, weekdayTotals, windowGrid } from '../../lib/reveal-geometry';
+import { M } from './layout';
+
+const s = stats;
+const t = s.totals;
+const w = s.window;
+const stamp = updatedStamp(s);
+const winDays = daysOf(w.from, w.to);
+const heat = heatmap(s.calendar.days, w);
+const rhythm = rhythmGrid(s.rhythm);
+const langs = languageRows(s.projects);
+const lanes = timeline(s.projects, winDays, s.linesOverTime);
+const wgrid = windowGrid(s.calendar.days, w);
+const wdays = weekdayTotals(s.rhythm);
+const ltotals = languageTotals(s.projects);
+const speed = s.speed.filter((x) => x.commits >= speedStories.minCommits);
+const privateTitles = s.projects.filter((p) => p.visibility === 'private').map((p) => p.title);
+const hhmm = (iso: string) => (iso.length > 10 ? ` ${iso.slice(11, 16)}` : '');
+const span = (a: string, b: string) =>
+  a.length <= 10 && a === b ? fmtDay(a) : `${fmtDay(a)}${hhmm(a)} → ${fmtDay(b)}${hhmm(b)}${a.length > 10 ? ' UTC' : ''}`;
+const busiestBy = Object.entries(s.busiestDay.byProject)
+  .sort((a, b) => b[1] - a[1])
+  .map(([slug, n]) => `${s.projects.find((p) => p.slug === slug)?.title ?? slug} ${n}`)
+  .join(', ');
+const big = [
+  { k: 'Commits', v: t.commits, note: t.merges ? `${t.merges} merge${t.merges > 1 ? 's' : ''} included` : 'no merges', fn: 6 },
+  { k: 'Active days', v: t.activeDays, note: `of ${w.days}, ${fmtDay(w.from)} – ${fmtDay(w.to)}` },
+  { k: 'Longest streak', v: s.streak.days, note: `days in a row, ${fmtDay(s.streak.from)} – ${fmtDay(s.streak.to)}` },
+  { k: 'Busiest day', v: s.busiestDay.commits, note: `commits on ${fmtDay(s.busiestDay.date)} (${busiestBy})` },
+  { k: 'Lines in the code today', v: t.linesToday, note: 'code + tests at HEAD', fn: 1 },
+  { k: 'Tests declared', v: t.testsDeclared, note: 'test functions in source', fn: 2 },
+];
+const { pageW, pageH } = M.book;
+---
+
+<div class="book-stage" style={`--pw:${pageW}px;--ph:${pageH}px`}>
+  <div class="book" data-book>
+    <div class="back-board" aria-hidden="true"></div>
+
+    <!-- leaf 0: the cover / 1L -->
+    <div class="leaf" data-leaf="0">
+      <div class="face front cover" data-spread="0">
+        <div class="cover-in">
+          <p class="cv-vol caps">Vol. I</p>
+          <p class="cv-name">kovrax</p>
+          <p class="cv-sub">Every number, from git</p>
+          <p class="cv-dates mono">{fmtDay(w.from)} – {fmtDay(w.to)} {w.to.slice(0, 4)}</p>
+          <p class="cv-plate mono">{fmtNum(t.commits)} commits · {t.projects} projects</p>
+        </div>
+        <div class="dust" data-dust aria-hidden="true"></div>
+        <span class="ribbon" aria-hidden="true"></span>
+      </div>
+      <div class="face back" data-spread="1">
+        <div class="page title-page" data-page>
+          <CropMarks inset={-14} size={14} gap={6} />
+          <p class="rh caps">Vol. I · Specification</p>
+          <h2 id="museum-h" class="tp-title">Every number, from git</h2>
+          <p class="tp-stamp caps"><time datetime={stamp.iso}>{stamp.text}</time>{stamp.note && <span class="sh-note"> {stamp.note}</span>}</p>
+          <div class="written" data-r-blk>
+            <p class="caps">Lines written<sup>4</sup></p>
+            <p class="w-nums">
+              <span class="plus" data-count={t.linesAdded} data-prefix="+">+{fmtNum(t.linesAdded)}</span>
+              <span class="minus" data-count={t.linesRemoved} data-prefix="−">−{fmtNum(t.linesRemoved)}</span>
+            </p>
+            <svg class="net" viewBox={`0 0 ${lanes.netW} 40`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={lanes.netPath} pathLength="1" data-r-draw />
+            </svg>
+            <p class="note">net lines over the {w.days} days, cumulative</p>
+          </div>
+          <p class="note">Computed from the GitHub API at build time; nothing on these pages was typed by hand. Footnotes on page 9.</p>
+          <p class="pn mono">— 2 —</p>
+        </div>
+      </div>
+    </div>
+    <!-- leaf 1: 1R / 2L -->
+    <div class="leaf" data-leaf="1">
+      <div class="face front" data-spread="1">
+        <div class="page" data-page>
+          <p class="rh caps">The count</p>
+          <dl class="nums">
+            {big.map((b) => (
+              <div class="num-cell" data-r-blk>
+                <dt class="caps">{b.k}{b.fn && <sup>{b.fn}</sup>}</dt>
+                <dd class="n" data-count={b.v}>{fmtNum(b.v)}</dd>
+                <dd class="note">{b.note}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="pn mono">— 3 —</p>
+        </div>
+      </div>
+      <div class="face back" data-spread="2">
+        <div class="page" data-page>
+          <p class="rh caps">Contribution calendar · 12 months<sup>7</sup></p>
+          <p class="sr-only">
+            {fmtNum(s.calendar.total)} contributions in the last 12 months. In the window, {fmtNum(t.commits)} commits on {t.activeDays}
+            of {w.days} days, most on {fmtDay(s.busiestDay.date)}.
+          </p>
+          <div class="heat-scroll" tabindex="0" role="region" aria-label="Contribution calendar, scrolls sideways">
+            <div class="heat" aria-hidden="true" style={`--cols:${heat.cols}`}>
+              <div class="months mono">{heat.months.map((m) => <span style={`grid-column:${m.col + 1}`}>{m.label}</span>)}</div>
+              <div class="cells" data-r-heat>
+                {Array.from({ length: heat.lead }, () => <i class="pad"></i>)}
+                {heat.cells.map((c) => <i class:list={[`l${c.lv}`, { win: c.win }]}></i>)}
+              </div>
+            </div>
+          </div>
+          <p class="legend mono" aria-hidden="true">
+            less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> more
+            <span class="win-key"><i class="win l2"></i> the {w.days}-day window</span>
+          </p>
+          <p class="note">{s.calendar.source === 'graphql' ? 'All of GitHub, as GitHub counts it.' : 'Commits in these repos.'} {fmtNum(s.calendar.total)} in 12 months.</p>
+          <div class="mag" data-r-blk>
+            <p class="caps mag-h">The {w.days} days, magnified</p>
+            <div class="mag-grid" aria-hidden="true" data-r-heat>
+              {wgrid.weekdays.map((d) => <span class="mag-wd mono">{d}</span>)}
+              {Array.from({ length: wgrid.lead }, () => <i class="pad"></i>)}
+              {wgrid.cells.map((c) => (
+                <i class={`m${c.lv}`}><b class="mono">{c.day}</b>{c.count > 0 && <em>{c.count}</em>}</i>
+              ))}
+            </div>
+          </div>
+          <p class="pn mono">— 4 —</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- leaf 2: 2R / 3L -->
+    <div class="leaf" data-leaf="2">
+      <div class="face front" data-spread="2">
+        <div class="page" data-page>
+          <p class="rh caps">Rhythm · weekday × hour (UTC)<sup>6</sup></p>
+          <p class="sr-only">Commits by weekday and hour, UTC. Most commits fall on {rhythm.peakDay}.</p>
+          <div class="rhythm" aria-hidden="true" data-r-rhythm>
+            {rhythm.rows.map((r) => (
+              <>
+                <span class="rd mono">{r.day}</span>
+                {r.cells.map((v) => <i class:list={[{ z: v === 0 }]} style={`--k:${v}`}></i>)}
+              </>
+            ))}
+            <span></span>
+            {rhythm.hours.map((h) => <span class="rh-h mono">{h}</span>)}
+          </div>
+          <p class="note">Dot area is proportional to commits in that hour.</p>
+          <div data-r-blk>
+            <p class="caps mag-h">By weekday</p>
+            <ul class="wd">
+              {wdays.map((d) => (
+                <li><span class="mono">{d.day}</span><span class="wd-bar" style={`--w:${d.w}`} data-r-bar></span><b class="mono">{d.n}</b></li>
+              ))}
+            </ul>
+          </div>
+          <p class="pn mono">— 5 —</p>
+        </div>
+      </div>
+      <div class="face back" data-spread="3">
+        <div class="page" data-page>
+          <p class="rh caps">Languages · lines per project at HEAD<sup>1</sup></p>
+          <ul class="langs" data-r-blk>
+            {langs.rows.map((r) => (
+              <li>
+                <span class="lt">{r.title}</span>
+                <span class="lv mono">{fmtNum(r.total)}</span>
+                <span class="bar" style={`--w:${r.width}`} data-r-bar>
+                  {r.segs.map((g) => <i class={`f${g.fill}`} style={`flex-grow:${g.lines}`} title={`${g.lang}: ${fmtNum(g.lines)}`}></i>)}
+                </span>
+                <span class="sr-only">{r.segs.map((g) => `${g.lang} ${fmtNum(g.lines)}`).join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="lkey mono" aria-hidden="true">
+            {langs.key.map((k) => <span><i class={`f${k.fill}`}></i>{k.label}</span>)}
+          </p>
+          <TickRule minor={6} every={5} labels={['0', fmtNum(langs.max)]} />
+          <div data-r-blk>
+            <p class="caps mag-h">All projects, by language</p>
+            <dl class="ltot mono">
+              {ltotals.map((l) => <div><dt>{l.lang}</dt><dd>{fmtNum(l.lines)}</dd></div>)}
+            </dl>
+          </div>
+          <p class="pn mono">— 6 —</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- leaf 3: 3R / 4L -->
+    <div class="leaf" data-leaf="3">
+      <div class="face front" data-spread="3">
+        <div class="page" data-page>
+          <p class="rh caps">Timeline · commits per day</p>
+          <ol class="lanes" style={`--days:${winDays.length}`} data-r-blk>
+            {lanes.rows.map((l) => (
+              <li>
+                <span class="ln">{l.title}<span class="mono ld"> · {l.commits} commits · {l.range}{l.private && ' · private'}</span></span>
+                <span class="track-l" aria-hidden="true" data-r-lane>
+                  <b style={`grid-column:${l.firstCol} / ${l.lastCol + 1}`}></b>
+                  {l.dots.map((d) => <i style={`grid-column:${d.col};--k:${d.k}`}></i>)}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div class="days mono" aria-hidden="true" style={`--days:${winDays.length}`}>
+            {winDays.map((d, i) => <span>{i % 5 === 0 || i === winDays.length - 1 ? fmtDay(d) : ''}</span>)}
+          </div>
+          <p class="note">One lane per project, one dot per active day; dot area grows with that day’s commits.</p>
+          <div class="tbl-scroll" tabindex="0" role="region" aria-label="Ledger per project" data-r-blk>
+          <table class="ledger proj mono">
+            <caption class="caps">Ledger</caption>
+            <thead><tr><th scope="col">Project</th><th scope="col">Commits</th><th scope="col">Days</th><th scope="col">+Lines</th><th scope="col">−Lines</th><th scope="col">Tests</th></tr></thead>
+            <tbody>
+              {s.projects.map((p) => (
+                <tr><th scope="row">{p.title}</th><td>{p.commits}</td><td>{p.activeDays}</td><td>{fmtNum(p.linesAdded)}</td><td>{fmtNum(p.linesRemoved)}</td><td>{fmtNum(p.code.testsDeclared)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+          <p class="pn mono">— 7 —</p>
+        </div>
+      </div>
+      <div class="face back" data-spread="4">
+        <div class="page" data-page>
+          <p class="rh caps">Speed, inspected and stamped</p>
+          <ul class="stamps">
+            <li class="stamp big" data-r-stamp>
+              <span class="st-n">{t.projects} projects · {w.days} days</span>
+              <span class="st-s mono">{fmtDay(w.from)} → {fmtDay(w.to)}, {t.releases} releases</span>
+            </li>
+            {speed.map((x) => (
+              <li class="stamp" data-r-stamp>
+                <span class="st-t caps">{x.title}</span>
+                <span class="st-n">{x.commits} commits in {x.hours} hours</span>
+                <span class="st-s mono">{span(x.from, x.to)}<sup>8</sup></span>
+              </li>
+            ))}
+          </ul>
+          <p class="pn mono">— 8 —</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- the last right page never turns -->
+    <div class="base face" data-spread="4">
+      <div class="page" data-page>
+        <p class="rh caps">Notes on the numbers</p>
+        <ol class="foot" data-r-blk>
+          <li>Lines are raw lines: blank lines are counted.</li>
+          <li>Tests are declared (<code>def test_</code>, <code>@Test</code>, <code>test(</code>/<code>it(</code> in JS test files), counted in source. Not executed or collected.</li>
+          <li>Generated and vendored files are excluded everywhere: agent skills, lockfiles, the Gradle wrapper, <code>openapi.json</code>, chart snapshot goldens, images, fonts and binaries.</li>
+          <li>Lines written are per-commit additions and removals after the same exclusions. Merge commits count as commits, not as lines (they repeat the merged branch).</li>
+          <li>Private repos ({privateTitles.join(', ')}) count as totals only: no commit messages, file names or code.</li>
+          <li>Dates and hours are UTC author dates. Commits are small on purpose (one task each), so the count measures cadence, not size.</li>
+          <li>{s.calendar.source === 'graphql' ? 'The calendar is GitHub’s own contribution calendar, so it includes work outside these repos.' : 'The calendar here is built from these repos’ commits.'}</li>
+          <li>A speed story is the most commits inside any 24 hours, in clusters of {speedStories.minCommits} or more; hours are rounded down. Stars and followers stay hidden until they pass 1,000.</li>
+        </ol>
+        <p class="pn mono">— 9 —</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* ---------- vertical layout (phones, reduced motion): the faces stacked as pages ---------- */
+  .book-stage { width: 100%; }
+  .book { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); }
+  .leaf { display: contents; }
+  .back-board { display: none; }
+  .face { position: relative; min-width: 0; background: var(--card); border-radius: 4px; box-shadow: var(--shadow-panel); }
+  .page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; padding: var(--s-6) var(--s-6) var(--s-8); min-width: 0; height: 100%; }
+  .rh { color: var(--ink-3); border-bottom: 1px solid var(--rule); padding-bottom: var(--s-2); }
+  .pn { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 11px; color: var(--ink-3); }
+  sup { font: 700 0.75em/0 var(--font-mono); color: var(--spot-label); margin-left: 2px; }
+  code { font-family: var(--font-mono); font-size: 0.95em; }
+  .note { font-size: var(--fs-12); color: var(--ink-3); line-height: 1.4; }
+  @media (min-width: 900px) {
+    .book { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cover { grid-column: 1 / -1; }
+  }
+
+  /* ---------- cover ---------- */
+  .cover { background: var(--ink); color: var(--card); overflow: hidden; }
+  .cover-in {
+    position: relative; margin: 18px; padding: var(--s-8) var(--s-6); min-height: 320px; height: calc(100% - 36px);
+    box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 7px var(--ink), inset 0 0 0 8px var(--card);
+    display: grid; align-content: center; justify-items: center; gap: var(--s-3); text-align: center;
+  }
+  .cv-vol { color: var(--card); letter-spacing: 0.4em; }
+  .cv-name { font: 900 clamp(4rem, 14vw, 7.5rem) / 0.85 var(--font-display); text-transform: lowercase; letter-spacing: -0.01em; }
+  .cv-sub { font: 800 var(--fs-25) / 1 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cv-dates { font-size: var(--fs-14); letter-spacing: 0.1em; }
+  .cv-plate { margin-top: var(--s-4); padding: 8px 16px; background: var(--spot-label); color: var(--card); font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 3px; }
+  .ribbon { position: absolute; right: 70px; bottom: -26px; width: 22px; height: 60px; background: var(--spot); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .dust { display: none; }
+
+  /* ---------- page 2: title page ---------- */
+  .tp-title { font-size: var(--fs-61); }
+  .tp-stamp { color: var(--ink); }
+  .sh-note { color: var(--spot-label); }
+  .written { display: grid; gap: var(--s-1); border-top: 2px solid var(--ink); padding-top: var(--s-3); }
+  .w-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); font: 900 var(--fs-61) / 0.95 var(--font-display); font-variant-numeric: tabular-nums; }
+  .plus { color: var(--ink); }
+  .minus { color: var(--spot-label); font-size: 0.6em; }
+  .net { width: 100%; height: 40px; overflow: visible; }
+  .net path { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+  /* ---------- page 3: numbers ---------- */
+  .nums { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); }
+  .num-cell { display: grid; gap: 2px; align-content: start; border-left: 2px solid var(--spot); padding-left: var(--s-3); }
+  .num-cell dd { margin: 0; }
+  .n { font: 900 var(--fs-61) / 0.9 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  /* ---------- page 4: calendar ---------- */
+  .heat-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .heat { --c: 10px; --g: 2px; width: max-content; display: grid; gap: 4px; }
+  .months { display: grid; grid-template-columns: repeat(var(--cols), var(--c)); column-gap: var(--g); font-size: 10px; color: var(--ink-3); height: 12px; }
+  .months span { white-space: nowrap; }
+  .cells { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--c)); grid-auto-columns: var(--c); gap: var(--g); }
+  .cells i, .legend i { display: block; width: var(--c, 11px); height: var(--c, 11px); border-radius: 2px; }
+  .l0 { background: var(--paper-2); }
+  .l1 { background: var(--paper-3); }
+  .l2 { background: var(--ink-3); }
+  .l3 { background: var(--ink-2); }
+  .l4 { background: var(--ink); }
+  .cells .win.l0 { background: var(--paper); }
+  .cells .win, .legend .win { box-shadow: 0 0 0 1.5px var(--spot); }
+  .cells .win:not(.l0) { background: var(--spot-label); }
+  .cells .win.l4, .cells .win.l3 { background: var(--spot); box-shadow: 0 0 0 1.5px var(--ink); }
+  .pad { visibility: hidden; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: var(--fs-12); color: var(--ink-3); }
+  .legend i { width: 11px; height: 11px; }
+  .win-key { display: inline-flex; align-items: center; gap: 6px; margin-left: var(--s-4); }
+
+  /* ---------- page 4: the window magnified ---------- */
+  .mag { display: grid; gap: var(--s-2); }
+  .mag-h { color: var(--ink); }
+  .mag-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 420px; }
+  .mag-wd { font-size: 10px; color: var(--ink-3); text-align: center; }
+  .mag-grid i { position: relative; aspect-ratio: 1.25; border-radius: 3px; display: block; font-style: normal; }
+  .mag-grid b { position: absolute; left: 5px; top: 3px; font-size: 10px; font-weight: 400; }
+  .mag-grid em { position: absolute; right: 6px; bottom: 2px; font: 900 20px/1 var(--font-display); font-style: normal; }
+  .m0 { background: var(--paper-2); color: var(--ink-3); }
+  .m1 { background: var(--paper-3); color: var(--ink); }
+  .m2 { background: var(--spot-label); color: var(--card); }
+  .m3 { background: var(--spot); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .m4 { background: var(--ink); color: var(--card); }
+
+  /* ---------- page 5: weekday bars ---------- */
+  .wd { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; }
+  .wd li { display: grid; grid-template-columns: 36px 1fr 36px; gap: 8px; align-items: center; font-size: 11px; color: var(--ink-2); }
+  .wd-bar { height: 12px; width: calc(var(--w) * 100%); min-width: 1px; background: var(--ink); transform-origin: 0 50%; }
+  .wd b { text-align: right; color: var(--ink); }
+
+  /* ---------- pages 6–7: ledgers ---------- */
+  .ledger { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .ledger caption { text-align: left; color: var(--ink); padding-bottom: 6px; }
+  .ledger th, .ledger td { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; color: var(--ink-2); }
+  .ledger th[scope='row'] { text-align: left; color: var(--ink); font-weight: 700; }
+  .ledger thead th { color: var(--ink-3); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 2px solid var(--ink); }
+  .ledger thead th:first-child { text-align: left; }
+  .tbl-scroll { overflow-x: auto; }
+  @media (max-width: 480px) {
+    .ledger th, .ledger td { padding: 4px 3px; font-size: 11px; }
+  }
+  .ltot { margin: 6px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; font-size: 12px; }
+  .ltot div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+  .ltot dt { color: var(--ink); font-weight: 700; }
+  .ltot dd { margin: 0; color: var(--ink-2); }
+
+  /* ---------- page 5: rhythm (dots drawn as radial fills so GSAP can own the transform) ---------- */
+  .rhythm { display: grid; grid-template-columns: 30px repeat(24, minmax(0, 1fr)); gap: 3px; align-items: center; }
+  .rhythm i { display: block; aspect-ratio: 1; background: radial-gradient(circle closest-side, var(--ink) calc((0.14 + var(--k) * 0.86) * 100%), transparent calc((0.14 + var(--k) * 0.86) * 100% + 0.75px)); }
+  .rhythm i.z { background: radial-gradient(circle closest-side, var(--rule) 18%, transparent calc(18% + 0.75px)); }
+  .rd, .rh-h { font-size: 10px; color: var(--ink-3); }
+  .rh-h { text-align: center; }
+
+  /* ---------- page 6: languages ---------- */
+  .langs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  .langs li { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s-3); align-items: baseline; }
+  .lt { font: 800 var(--fs-20) / 1 var(--font-display); text-transform: uppercase; }
+  .lv { font-size: var(--fs-12); color: var(--ink-2); }
+  .bar { grid-column: 1 / -1; display: flex; height: 18px; width: calc(var(--w) * 100%); box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 2px; overflow: hidden; transform-origin: 0 50%; }
+  .bar i { display: block; min-width: 2px; box-shadow: inset -1.5px 0 0 var(--ink); }
+  .bar i:last-child { box-shadow: none; }
+  .f0 { background: var(--ink); }
+  .f1 { background: var(--spot); }
+  .f2 { background: repeating-linear-gradient(45deg, var(--ink) 0 1.5px, var(--card) 1.5px 5px); }
+  .f3 { background: var(--ink-3); }
+  .f4 { background: var(--paper-3); }
+  .lkey { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-12); color: var(--ink-2); }
+  .lkey span { display: inline-flex; align-items: center; gap: 6px; }
+  .lkey i { display: inline-block; width: 14px; height: 10px; box-shadow: inset 0 0 0 1px var(--ink); }
+
+  /* ---------- page 7: timeline ---------- */
+  .lanes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  .lanes li { display: grid; gap: 4px; }
+  .ln { font: 800 var(--fs-16) / 1.1 var(--font-display); text-transform: uppercase; }
+  .ld { font: 400 var(--fs-12) / 1 var(--font-mono); text-transform: none; color: var(--ink-3); }
+  .track-l, .days { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: center; }
+  .track-l { height: 22px; background: linear-gradient(to right, var(--rule) 0 1px, transparent 1px) 0 0 / calc(100% / var(--days)) 100% repeat-x; }
+  .track-l b { grid-row: 1; height: 2px; background: var(--ink); margin: 0 calc(50% / var(--days)); }
+  .track-l i { grid-row: 1; justify-self: center; width: calc(6px + var(--k) * 14px); aspect-ratio: 1; border-radius: 50%; background: var(--spot); box-shadow: 0 0 0 1.5px var(--ink); }
+  .days { font-size: 10px; color: var(--ink-3); }
+  .days span { white-space: nowrap; }
+
+  /* ---------- page 8: stamps + notes ---------- */
+  .stamps { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: grid; gap: var(--s-4); }
+  .stamp {
+    justify-self: start; display: grid; gap: 2px; padding: 10px 16px; border: 3px solid var(--spot-label); border-radius: 6px;
+    color: var(--spot-label); transform: rotate(-2deg); background: var(--card);
+  }
+  .stamp:nth-child(even) { transform: rotate(1.5deg); justify-self: end; }
+  .st-t { color: var(--spot-label); font-weight: 700; }
+  .st-n { font: 900 var(--fs-31) / 1 var(--font-display); text-transform: uppercase; }
+  .st-s { font-size: var(--fs-12); color: var(--ink-2); }
+  .stamp.big { background: var(--spot-label); color: var(--card); border-color: var(--spot-label); }
+  .stamp.big .st-s { color: var(--card); }
+  .foot { margin: 0; padding-left: 1.6em; display: grid; gap: 7px; font-size: var(--fs-12); line-height: 1.45; color: var(--ink-2); }
+  .foot li::marker { font: 700 var(--fs-12) var(--font-mono); color: var(--spot-label); }
+
+  /* ================= landscape mode: a real book, leaves turning on the spine ================= */
+  :global(.h-mode) .book-stage { position: absolute; left: 0; top: 0; width: calc(var(--pw) * 2); height: var(--ph); perspective: 2600px; perspective-origin: 50% 0%; }
+  :global(.h-mode) .book { display: block; position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; will-change: transform; }
+  :global(.h-mode) .leaf { display: block; position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; transform-origin: 0 50%; will-change: transform; }
+  :global(.h-mode) .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 0 4px 4px 0; box-shadow: inset 1px 0 0 var(--rule); overflow: hidden; }
+  :global(.h-mode) .face.back { transform: rotateY(180deg); border-radius: 4px 0 0 4px; box-shadow: inset -1px 0 0 var(--rule); }
+  :global(.h-mode) .base { left: 50%; width: 50%; box-shadow: 3px 3px 0 var(--paper-3), 6px 6px 0 var(--paper-2), 8px 8px 0 var(--ink); }
+  :global(.h-mode) .back-board { display: block; position: absolute; left: 50%; top: -8px; bottom: -8px; width: calc(50% + 10px); background: var(--ink); border-radius: 0 6px 6px 0; transform: translateZ(-2px); }
+  :global(.h-mode) .page { padding: 34px 40px 44px; gap: 16px; }
+  :global(.h-mode) .cover { border-radius: 0 6px 6px 0; overflow: visible; }
+  :global(.h-mode) .cover-in { height: calc(100% - 36px); }
+  :global(.h-mode) .cv-name { font-size: 132px; }
+  :global(.h-mode) .dust {
+    display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0.75; will-change: transform, opacity;
+    background-image: radial-gradient(circle at center, var(--paper-3) 1.4px, transparent 2px), radial-gradient(circle at center, var(--ink-3) 1px, transparent 1.6px);
+    background-size: 9px 9px, 13px 13px; background-position: 0 0, 4px 6px;
+  }
+  :global(.h-mode) .n { font-size: 66px; }
+  :global(.h-mode) .w-nums { font-size: 74px; }
+  :global(.h-mode) .tp-title { font-size: 52px; }
+  :global(.h-mode) .heat { --c: 8px; --g: 1.8px; }
+  :global(.h-mode) .heat-scroll { overflow: visible; }
+  :global(.h-mode) .rhythm { gap: 2px; }
+  :global(.h-mode) .st-n { font-size: 30px; }
+  :global(.h-mode) .lanes { gap: 12px; }
+  :global(.h-mode) .foot { font-size: 14px; gap: 10px; }
+  :global(.h-mode) [data-leaf='0'] .face.back { overflow: visible; box-shadow: inset -1px 0 0 var(--rule), -10px 0 0 var(--ink), -10px -8px 0 var(--ink), -10px 8px 0 var(--ink); }
+</style>

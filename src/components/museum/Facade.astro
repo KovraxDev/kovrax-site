@@ -1,0 +1,93 @@
+---
+// The museum front: an engraved classical facade with an arched doorway the rails run through. The wall is drawn with
+// the doorway cut out (even-odd), so the train shows only through the open doors. Lettering is real text.
+import { M } from './layout';
+import { stats, fmtDay } from '../../lib/stats';
+
+const { w, door } = M.facade;
+const y0 = M.railY; // ground under the facade
+const dl = door.cx - door.w / 2;
+const dr = door.cx + door.w / 2;
+const ar = door.w / 2; // arch radius
+const spring = door.top + ar;
+const wall = `M40 330H960V${y0}H40Z M${dl} ${y0}V${spring}A${ar} ${ar} 0 0 1 ${dr} ${spring}V${y0}Z`;
+const cols = [90, 200, dl - 56, dr + 6, w - 250, w - 140];
+const fan = Array.from({ length: 7 }, (_, i) => {
+  const a = Math.PI + (i * Math.PI) / 6;
+  return `M${door.cx} ${spring}L${(door.cx + Math.cos(a) * ar).toFixed(1)} ${(spring + Math.sin(a) * ar).toFixed(1)}`;
+}).join('');
+const w0 = stats.window;
+---
+
+<div class="facade" style={`left:${M.facade.x}px;width:${w}px`} aria-hidden="true" data-facade>
+  <svg viewBox={`0 0 ${w} ${M.H}`} width={w} height={M.H}>
+    <defs>
+      <pattern id="fa-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+        <rect width="9" height="9" class="hb" /><line x1="0" y1="0" x2="0" y2="9" class="hl" />
+      </pattern>
+    </defs>
+    <path d={wall} fill-rule="evenodd" class="wall" />
+    <path d={wall} fill-rule="evenodd" class="wall-hatch" />
+    <!-- arch moulding and fanlight bars -->
+    <path d={`M${dl - 16} ${y0}V${spring}A${ar + 16} ${ar + 16} 0 0 1 ${dr + 16} ${spring}V${y0}`} class="mould" />
+    <path d={`M${dl} ${spring}H${dr}${fan}`} class="fan" />
+    <rect x={door.cx - 16} y={door.top - 30} width="32" height="40" class="key" />
+    {cols.map((x) => (
+      <g>
+        <rect x={x - 8} y="336" width="66" height="18" class="card" />
+        <rect x={x} y="354" width="50" height={y0 - 378} class="card" />
+        {[12, 25, 38].map((f) => <line x1={x + f} y1="360" x2={x + f} y2={y0 - 30} class="flute" />)}
+        <rect x={x - 8} y={y0 - 24} width="66" height="24" class="card" />
+      </g>
+    ))}
+    <!-- entablature and pediment -->
+    <rect x="16" y="262" width={w - 32} height="74" class="card" />
+    <line x1="16" y1="282" x2={w - 16} y2="282" class="rule" />
+    <path d={`M8 262L${w / 2} 92L${w - 8} 262Z`} class="card" />
+    <path d={`M60 248L${w / 2} 118L${w - 60} 248Z`} class="inner" />
+    <circle cx={w / 2} cy="88" r="14" class="spot" />
+    <!-- banners either side of the door -->
+    {[dl - 140, dr + 86].map((x) => <path d={`M${x} 372h54v170l-27 -18l-27 18z`} class="spot" />)}
+    <!-- steps -->
+    <rect x="0" y={y0} width={dl - 16} height="22" class="card" />
+    <rect x={dr + 16} y={y0} width={w - dr - 16} height="22" class="card" />
+    <rect x="-20" y={y0 + 22} width={dl + 4} height="22" class="card" />
+    <rect x={dr + 16} y={y0 + 22} width={w - dr + 4} height="22" class="card" />
+  </svg>
+  <p class="pediment">Museum</p>
+  <p class="frieze">of the {w0.days} days · {fmtDay(w0.from)} – {fmtDay(w0.to)} {w0.to.slice(0, 4)}</p>
+  <div class="doors" style={`left:${dl}px;top:${door.top}px;width:${door.w}px;height:${y0 - door.top}px`}>
+    <div class="leaf-l" data-door="l"><i></i><i></i></div>
+    <div class="leaf-r" data-door="r"><i></i><i></i></div>
+  </div>
+</div>
+
+<style>
+  .facade { position: absolute; top: 0; height: 900px; }
+  .facade svg { position: absolute; inset: 0; overflow: visible; }
+  .wall { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+  .wall-hatch { fill: url(#fa-hatch); opacity: 0.35; }
+  .hb { fill: transparent; }
+  .hl { stroke: var(--ink-3); stroke-width: 1; }
+  .mould { fill: none; stroke: var(--ink); stroke-width: 3; }
+  .fan { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  .key { fill: var(--paper-3); stroke: var(--ink); stroke-width: 2.5; }
+  .card { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+  .inner { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+  .rule { stroke: var(--ink); stroke-width: 1.5; }
+  .flute { stroke: var(--ink-3); stroke-width: 1.2; }
+  .spot { fill: var(--spot); stroke: var(--ink); stroke-width: 2.5; }
+
+  .pediment, .frieze { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--ink); text-transform: uppercase; }
+  .pediment { top: 168px; font: 900 72px/1 var(--font-display); letter-spacing: 0.16em; }
+  .frieze { top: 296px; font: 700 18px/1 var(--font-mono); letter-spacing: 0.3em; }
+
+  .doors { position: absolute; display: flex; perspective: 900px; }
+  .doors > div {
+    flex: 1; height: 100%; background: var(--paper-3); box-shadow: inset 0 0 0 2.5px var(--ink);
+    display: grid; gap: 14px; padding: 60px 22px 30px; will-change: transform;
+  }
+  .doors i { box-shadow: inset 0 0 0 2px var(--ink); background: var(--paper-2); }
+  .leaf-l { transform-origin: 0 50%; border-top-left-radius: 100% 45%; }
+  .leaf-r { transform-origin: 100% 50%; border-top-right-radius: 100% 45%; }
+</style>
