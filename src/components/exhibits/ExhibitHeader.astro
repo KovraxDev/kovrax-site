@@ -1,0 +1,66 @@
+---
+// Shared exhibit header: printed exhibit number, title, the story line, and a facts strip.
+import CropMarks from '../print/CropMarks.astro';
+import TickRule from '../print/TickRule.astro';
+
+interface Props {
+  num: string;
+  title: string;
+  story: string;
+  what: string;
+  tags: string[];
+  status: string;
+  id: string;
+}
+const { num, title, story, what, tags, status, id } = Astro.props;
+---
+
+<header class="xh">
+  <div class="numeral" aria-hidden="true">
+    <CropMarks inset={-4} size={12} gap={4} />
+    <span>{num}</span>
+  </div>
+  <div class="text">
+    <p class="caps kicker">Exhibit {num} · <span class="status">{status}</span></p>
+    <h2 id={id} class="title">{title}</h2>
+    <p class="story">{story}</p>
+    <p class="what">{what}</p>
+    <ul class="tags mono" aria-label="Tags">
+      {tags.map((t) => <li>{t}</li>)}
+    </ul>
+  </div>
+  <TickRule class="rule" minor={8} every={6} />
+</header>
+
+<style>
+  .xh {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s-4) var(--s-8);
+    align-items: end;
+  }
+  .numeral {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--fs-160);
+    line-height: 0.78;
+    color: var(--n3);
+    padding: 0.06em 0.08em 0;
+    text-shadow: 3px 5px 0 var(--n1);
+  }
+  .text { display: grid; gap: var(--s-3); padding-bottom: var(--s-2); }
+  .kicker { color: var(--sky); }
+  .status { color: var(--ice); }
+  .title { font-size: var(--fs-96); }
+  .story { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-39); text-transform: uppercase; line-height: var(--lh-tight); color: var(--sky); }
+  .what { max-width: var(--measure); color: var(--ice-2); font-size: var(--fs-20); }
+  .tags { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); font-size: var(--fs-12); }
+  .tags li { padding: 4px 10px; border-radius: var(--r-pill); background: var(--n1); color: var(--ice-2); }
+  .xh :global(.rule) { grid-column: 1 / -1; }
+
+  @media (max-width: 760px) {
+    .xh { grid-template-columns: 1fr; }
+    .numeral { font-size: var(--fs-96); justify-self: start; }
+  }
+</style>

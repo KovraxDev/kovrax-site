@@ -1,0 +1,18 @@
+{
+ "note": "Seed copy of what Stride's PORTFOLIO.md will hold (M7). Every fact cites the doc it came from.",
+ "status": "1.3 in progress",
+ "what": "A local-first Garmin coaching server for Claude. It mirrors your full Garmin history into SQLite and gives Claude about 30 tools. The server does the maths; the model only interprets.",
+ "tags": ["Python", "MCP server", "React 19 dashboard", "private repo"],
+ "facts": [
+  { "value": "30", "label": "MCP tools, each with provenance on every number", "source": "docs/BRAIN.md" },
+  { "value": "25/25", "label": "oracle evals; 23/25 when a free model picks the tools itself", "source": "docs/STATUS.md" },
+  { "value": "99.16%", "label": "analytics test coverage at 1.0 (93.1% overall)", "source": "docs/STATUS.md" },
+  { "value": "7", "label": "parallel agent workstreams with an integrator owning the contracts", "source": "CLAUDE.md" },
+  { "value": "3", "label": "releases in 3 days: 1.0 on 15 Nov, 1.1 and 1.2 on 17 Nov", "source": "CHANGELOG.md" }
+ ],
+ "typical": {
+  "easy": "Your easy runs look nicely easy! Your average heart rate on those days sits in a comfortable range, so you're following the 80/20 rule well. Keep it up.",
+  "ready": "You're good to go hard today. Your readiness looks high and you slept about 7 hours, so your body has recovered.",
+  "marathon": "Based on your recent training you could run a marathon in about 2:55. Aim for that and you'll probably hit it."
+ }
+}

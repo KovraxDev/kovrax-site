@@ -1,0 +1,12 @@
+{
+ "generatedAt": "2026-11-28T18:22:00Z",
+ "source": "seed",
+ "note": "Counted by hand from local git on 28 Nov 2026 for M1. Replaced by the build-time data script in M2.",
+ "window": { "from": "2026-11-08", "to": "2026-11-28", "days": 21 },
+ "projects": 4,
+ "commits": 107,
+ "activeDays": 10,
+ "testsDeclared": 959,
+ "linesAdded": 107210,
+ "linesRemoved": 3824
+}

@@ -1,0 +1,314 @@
+---
+// Exhibit 01: Stride. A PMC chart drawn at build time from the synthetic demo athlete, a scrubber, and scripted
+// "Ask Stride" questions whose answers are the real tool output with its provenance card.
+import ExhibitHeader from '../ExhibitHeader.astro';
+import CropMarks from '../../print/CropMarks.astro';
+import Hatch from '../../print/Hatch.astro';
+import demo from '../../../../data/stride-demo.json';
+import seed from '../../../../data/seed/stride.json';
+import { pmcGeometry, VIEW } from '../../../lib/pmc';
+
+const g = pmcGeometry(demo.pmc);
+const last = demo.pmc.length - 1;
+const today = demo.pmc[last]!;
+const p = demo.pmcProvenance;
+const EVIDENCE = ['descriptive', 'weak', 'moderate', 'strong'] as const;
+const fmtInput = (v: unknown) =>
+  typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(Math.round(v * 1000) / 1000)) : String(v);
+const fmtDate = (iso: string) =>
+  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const typical = seed.typical as Record<string, string>;
+// compact series for the scrubber (days, ctl, atl, tsb, load)
+const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.load]));
+---
+
+<section class="exhibit wrap" aria-labelledby="x-stride" data-stride>
+  <ExhibitHeader
+    id="x-stride"
+    num="01"
+    title="Stride"
+    story="AI that refuses to make things up."
+    what={seed.what}
+    tags={seed.tags}
+    status={seed.status}
+  />
+
+  <div class="grid">
+    <!-- ================= PMC ================= -->
+    <figure class="panel pmc" aria-labelledby="pmc-cap">
+      <div class="pmc-head">
+        <p id="pmc-cap" class="caps">Performance management chart · synthetic demo athlete · 12 months</p>
+        <ul class="legend mono" aria-hidden="true">
+          <li><i class="k ctl"></i>Fitness (CTL)</li>
+          <li><i class="k atl"></i>Fatigue (ATL)</li>
+          <li><i class="k tsb"></i>Form (TSB)</li>
+        </ul>
+      </div>
+
+      <div class="plot" data-plot>
+        {g.yTicks.map((t) => (
+          <span class="ytick mono" style={`top:${t.pct}%`} aria-hidden="true">{t.v}</span>
+        ))}
+        <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="none" aria-hidden="true">
+          {g.yTicks.map((t) => (
+            <line x1="0" x2={VIEW.w} y1={(t.pct / 100) * VIEW.h} y2={(t.pct / 100) * VIEW.h} class="grid-l" />
+          ))}
+          <path d={g.loadBars} class="load" />
+          <line x1="0" x2={VIEW.w} y1={g.mid} y2={g.mid} class="zero" />
+          <path d={g.tsbArea} class="tsb" />
+          <path d={g.atl} class="atl" pathLength="1" data-draw />
+          <path d={g.ctl} class="ctl" pathLength="1" data-draw />
+        </svg>
+        <span class="band-label caps" style={`top:${(g.mid / VIEW.h) * 100}%`} aria-hidden="true">form 0</span>
+        <div class="cursor" data-cursor style="left:100%" aria-hidden="true"></div>
+        <div class="months mono" aria-hidden="true">
+          {g.months.map((m) => <span style={`left:${m.pct}%`}>{m.label}</span>)}
+        </div>
+      </div>
+
+      <div class="readout" aria-live="polite" data-readout>
+        <div><span class="caps">Date</span><b class="mono" data-r="d">{fmtDate(today.d)}</b></div>
+        <div><span class="caps">Fitness</span><b class="mono" data-r="ctl">{today.ctl}</b></div>
+        <div><span class="caps">Fatigue</span><b class="mono" data-r="atl">{today.atl}</b></div>
+        <div><span class="caps">Form</span><b class="mono" data-r="tsb">{today.tsb! > 0 ? '+' : ''}{today.tsb}</b></div>
+        <div><span class="caps">Day load</span><b class="mono" data-r="load">{today.load}</b></div>
+      </div>
+
+      <label class="scrub">
+        <span class="sr-only">Scrub through the last 12 months</span>
+        <input type="range" min="0" max={last} value={last} step="1" data-scrub />
+      </label>
+
+      <figcaption class="prov-line mono">
+        <span>{p.method}</span>
+        <span>τ {p.inputs.ctl_tau_days}/{p.inputs.atl_tau_days} days</span>
+        <span class:list={['ev', `ev-${p.evidence}`]}>evidence: {p.evidence}</span>
+      </figcaption>
+      <script type="application/json" data-series set:html={series} />
+    </figure>
+
+    <!-- ================= Ask Stride ================= -->
+    <div class="panel ask">
+      <p class="caps">Ask Stride · scripted, answers are real tool output</p>
+      <div class="qs" role="tablist" aria-label="Questions">
+        {demo.asks.map((a, i) => (
+          <button role="tab" id={`q-${a.id}`} aria-controls={`a-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="q">
+            {a.question}
+          </button>
+        ))}
+      </div>
+
+      <div class="mode" role="group" aria-label="Compare answers">
+        <button class="seg" aria-pressed="false" data-mode="typical">A typical answer</button>
+        <button class="seg" aria-pressed="true" data-mode="stride">Stride's answer</button>
+      </div>
+
+      {demo.asks.map((a, i) => (
+        <div role="tabpanel" id={`a-${a.id}`} aria-labelledby={`q-${a.id}`} class="answer" hidden={i !== 0} data-mode-view="stride">
+          <div class="typical">
+            <p class="bubble">{typical[a.id]}</p>
+            <p class="disclaimer caps">Illustrative, written for this page to show the pattern. Not any real product's output.</p>
+            <ul class="misses mono">
+              <li>no method</li><li>no sample size</li><li>no evidence label</li><li>sounds sure anyway</li>
+            </ul>
+          </div>
+
+          <div class="stride">
+            <p class="tool mono">→ {a.tool}</p>
+            <p class="bubble" data-words>{a.answer}</p>
+
+            <div class="card">
+              <CropMarks inset={-3} size={10} gap={3} />
+              <p class="caps card-h">Provenance</p>
+              <dl class="prov">
+                <div><dt class="caps">Method</dt><dd class="mono">{a.provenance.method}</dd></div>
+                <div>
+                  <dt class="caps">Inputs</dt>
+                  <dd class="mono inputs">
+                    {Object.entries(a.provenance.inputs).map(([k, v]) => <span>{k}: {fmtInput(v)}</span>)}
+                  </dd>
+                </div>
+                {a.provenance.dateRange && (
+                  <div><dt class="caps">Dates</dt><dd class="mono">{a.provenance.dateRange.start} → {a.provenance.dateRange.end}</dd></div>
+                )}
+                <div><dt class="caps">Sample</dt><dd class="mono">n = {a.provenance.n}</dd></div>
+                <div>
+                  <dt class="caps">Evidence</dt>
+                  <dd class="meter">
+                    {EVIDENCE.map((e) => (
+                      <span class:list={['step', { on: e === a.provenance.evidence }]}>{e}</span>
+                    ))}
+                  </dd>
+                </div>
+              </dl>
+              {a.unavailable.length > 0 && (
+                <ul class="unavail">
+                  {a.unavailable.map((u) => (
+                    <li>
+                      <span class="mono u-field">{u.field}: unavailable</span>
+                      <span class="u-why">{u.unavailable_reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {a.warnings.length > 0 && (
+                <ul class="warns">
+                  {a.warnings.map((w) => <li>{w}</li>)}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- ================= untrusted text ================= -->
+    <div class="panel inject">
+      <Hatch color="var(--n2)" gap={14} />
+      <div class="inject-in">
+        <p class="caps">Untrusted text · an activity name in the demo data</p>
+        <p class="payload mono">"{demo.injection.name}"</p>
+        <p class="verdict">
+          <span class="stamp-ok mono">shown as data</span>
+          Garmin text is never treated as instructions. The synthetic athlete carries this name on purpose, so the safety
+          tests prove it.
+        </p>
+      </div>
+    </div>
+
+    <!-- ================= facts ledger ================= -->
+    <ol class="ledger">
+      {seed.facts.map((f) => (
+        <li>
+          <span class="lv">{f.value}</span>
+          <span class="ll">{f.label}</span>
+          <span class="ls mono">{f.source}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initStride } from './stride';
+  initStride();
+</script>
+
+<style>
+  .exhibit { padding-block: var(--s-24); display: grid; gap: var(--s-12); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+
+  /* ---- PMC ---- */
+  .pmc { margin: 0; padding: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .pmc-head { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; align-items: baseline; }
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--fs-12); color: var(--ice-2); }
+  .legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .k { flex: none; }
+  .k { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  .k.ctl { background: var(--ice); }
+  .k.atl { background: var(--sky); }
+  .k.tsb { background: var(--accent); height: 8px; }
+
+  .plot { position: relative; aspect-ratio: 1000 / 400; margin-left: 28px; margin-bottom: 18px; }
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plot path, .plot line { vector-effect: non-scaling-stroke; fill: none; }
+  .grid-l { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+  .zero { stroke: var(--line); stroke-width: 1; }
+  .load { stroke: var(--n3); stroke-width: 1.5; opacity: 0.7; }
+  .plot .tsb { fill: var(--accent); opacity: 0.9; }
+  .atl { stroke: var(--sky); stroke-width: 1.5; }
+  .ctl { stroke: var(--ice); stroke-width: 2.5; }
+  .ytick { position: absolute; left: -28px; translate: 0 -50%; font-size: var(--fs-12); color: var(--ice-3); }
+  .band-label { position: absolute; right: 0; translate: 0 -130%; font-size: 10px; color: var(--ice-3); }
+  .months { position: absolute; left: 0; right: 0; bottom: -20px; height: 16px; font-size: var(--fs-12); color: var(--ice-3); }
+  .months span { position: absolute; translate: -50% 0; }
+  .months span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1px; height: 5px; background: var(--line); }
+  .cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--sky); translate: -0.5px 0; pointer-events: none; }
+  .cursor::before { content: ''; position: absolute; top: -5px; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--sky); }
+
+  .readout { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: var(--s-2); }
+  .readout div { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); background: var(--n1); border-radius: var(--r-tile); }
+  .readout b { font-size: var(--fs-20); font-weight: 700; color: var(--ice); }
+
+  .scrub input { width: 100%; accent-color: var(--sky); height: 24px; cursor: ew-resize; }
+  .prov-line { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--fs-12); color: var(--ice-3); border-top: 1px solid var(--line); padding-top: var(--s-3); }
+  .ev { color: var(--sky); }
+
+  /* ---- Ask ---- */
+  .ask { padding: var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); grid-row: span 2; }
+  .qs { display: grid; gap: var(--s-2); }
+  .q {
+    text-align: left; font: 500 var(--fs-14) / 1.35 var(--font-text); color: var(--ice-2);
+    padding: 10px 14px; border: 0; border-radius: var(--r-tile); background: var(--n1); cursor: pointer;
+    transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out);
+  }
+  .q:hover { color: var(--ice); background: var(--n3); }
+  .q[aria-selected='true'] { background: var(--accent-label); color: var(--ice); font-weight: 600; }
+
+  .mode { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--n1); border-radius: var(--r-pill); }
+  .seg {
+    font: 600 var(--fs-12) / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 10px 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ice-3); cursor: pointer;
+    transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out);
+  }
+  .seg[aria-pressed='true'] { background: var(--n3); color: var(--ice); }
+
+  .answer { display: grid; gap: var(--s-3); }
+  .answer[hidden] { display: none; }
+  .answer[data-mode-view='stride'] .typical, .answer[data-mode-view='typical'] .stride { display: none; }
+  .bubble { padding: var(--s-4); border-radius: var(--r-tile) var(--r-tile) var(--r-tile) 4px; background: var(--n1); line-height: 1.5; }
+  .tool { font-size: var(--fs-12); color: var(--sky); }
+  .typical { display: grid; gap: var(--s-3); }
+  .disclaimer { color: var(--warn); }
+  .misses { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); font-size: var(--fs-12); }
+  .misses li { padding: 3px 10px; border-radius: var(--r-pill); background: var(--n1); color: var(--bad); }
+  .misses li::before { content: '✗ '; }
+
+  .stride { display: grid; gap: var(--s-3); }
+  .card { position: relative; margin: 6px; padding: var(--s-4); background: var(--n3); border-radius: var(--r-tile); display: grid; gap: var(--s-3); }
+  .card-h { color: var(--ice); }
+  .prov { margin: 0; display: grid; gap: var(--s-2); }
+  .prov div { display: grid; grid-template-columns: 76px 1fr; gap: var(--s-3); align-items: baseline; }
+  .prov dt { font-size: 11px; }
+  .prov dd { margin: 0; font-size: var(--fs-12); color: var(--ice); overflow-wrap: anywhere; }
+  .inputs { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .meter { display: flex; gap: 4px; flex-wrap: wrap; }
+  .step { font: 500 11px/1 var(--font-mono); padding: 5px 8px; border-radius: 6px; background: var(--n2); color: var(--ice-3); }
+  .step.on { background: var(--ice); color: var(--ink); font-weight: 700; }
+  .unavail, .warns { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-12); }
+  .unavail li { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border-radius: 8px; background: var(--n2); }
+  .u-field { color: var(--warn); font-weight: 700; }
+  .u-why { color: var(--ice-2); }
+  .warns li { color: var(--ice-2); padding-left: 14px; position: relative; }
+  .warns li::before { content: '!'; position: absolute; left: 0; color: var(--warn); font-family: var(--font-mono); font-weight: 700; }
+
+  /* ---- injection ---- */
+  .inject { position: relative; overflow: hidden; padding: 0; }
+  .inject-in { position: relative; padding: var(--s-6); display: grid; gap: var(--s-3); }
+  .payload { font-size: var(--fs-16); color: var(--ice); background: var(--ink); padding: var(--s-3) var(--s-4); border-radius: 8px; overflow-wrap: anywhere; }
+  .verdict { color: var(--ice-2); font-size: var(--fs-14); }
+  .stamp-ok { display: inline-block; margin-right: var(--s-2); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); background: var(--good); }
+
+  /* ---- ledger ---- */
+  .ledger { grid-column: 1 / -1; list-style: none; margin: var(--s-6) 0 0; padding: 0; border-top: 1px solid var(--sky); }
+  .ledger li { display: grid; grid-template-columns: 140px 1fr auto; gap: var(--s-6); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+  .lv { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-39); line-height: 1; color: var(--ice); }
+  .ll { color: var(--ice-2); }
+  .ls { font-size: var(--fs-12); color: var(--ice-3); }
+
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .ask { grid-row: auto; }
+  }
+  @media (max-width: 600px) {
+    .pmc, .ask { padding: var(--s-4); }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+    .readout div:first-child { grid-column: 1 / -1; }
+    .legend { gap: var(--s-3); }
+    .ledger li { grid-template-columns: 88px 1fr; }
+    .months span:nth-child(even) { visibility: hidden; }
+    .plot { margin-left: 22px; }
+    .ytick { left: -22px; }
+    .ls { grid-column: 2; }
+  }
+</style>

@@ -1,0 +1,257 @@
+---
+// Design-system sheet (M0), kept at /system for reference.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CropMarks from '../components/print/CropMarks.astro';
+import RegMark from '../components/print/RegMark.astro';
+import TickRule from '../components/print/TickRule.astro';
+import Hatch from '../components/print/Hatch.astro';
+import Dimension from '../components/print/Dimension.astro';
+import Contours from '../components/print/Contours.astro';
+import { C, mix } from '../lib/tokens';
+
+const ladder = [
+  { name: 'ink', hex: C.ink, use: 'page' },
+  { name: 'n1', hex: C.n1, use: 'sunken, floor' },
+  { name: 'n2', hex: C.n2, use: 'panels' },
+  { name: 'n3', hex: C.n3, use: 'raised, slabs' },
+  { name: 'accent', hex: C.accent, use: 'the one fill' },
+  { name: 'sky', hex: C.sky, use: 'linework, focus' },
+  { name: 'ice', hex: C.ice, use: 'text' },
+];
+const status = [
+  { name: 'good', hex: C.good },
+  { name: 'warn', hex: C.warn },
+  { name: 'bad', hex: C.bad },
+];
+const scale = [
+  ['160', 'var(--fs-160)', 'display', '107'],
+  ['96', 'var(--fs-96)', 'display', 'Exhibits'],
+  ['61', 'var(--fs-61)', 'display', 'How I build'],
+  ['39', 'var(--fs-39)', 'display', 'Skyblock Mod Updater'],
+  ['25', 'var(--fs-25)', 'text', 'Every number has provenance and an evidence label.'],
+  ['16', 'var(--fs-16)', 'text', 'Missing data is reported as unavailable, with the reason. It never gives injury probabilities.'],
+  ['14', 'var(--fs-14)', 'mono', 'sha512 ✓  size ✓  mod id ✓  → snapshot mods-backup/2026-11-28_13-26-04/'],
+];
+
+// extruded type: stacked hard shadows stepping from n3 down to ink
+const depth = 14;
+const extrude = Array.from({ length: depth }, (_, i) => {
+  const t = (i + 1) / depth;
+  return `${(i + 1) * 0.6}px ${(i + 1) * 1}px 0 ${mix(C.n3, C.ink, t * 0.85)}`;
+}).join(',') + `, ${depth * 0.6 + 4}px ${depth + 10}px 24px rgb(2 6 20 / .8)`;
+
+const never = [
+  'violet→cyan or any gradient wash',
+  'glass / translucent panels',
+  'star fields',
+  'accent stripes on every surface',
+  'identical-card bento grids',
+  'Inter-plus-purple SaaS',
+  'flat squares, no fill or motion',
+  'voxels, block textures, MC font, tooltips',
+  'other mods’ logos or branding',
+  'text baked into canvas',
+];
+---
+
+<BaseLayout title="kovrax · design system sheet 00" description="The kovrax portfolio design system: colour ladder, type, linework and depth.">
+  <main class="sheet wrap">
+    <header class="masthead">
+      <div class="meta caps">
+        <span>Sheet 00 / Design system</span>
+        <span>Rev. M0 · 28 Nov 2026</span>
+      </div>
+      <div class="title-row">
+        <h1 class="extruded" style={`text-shadow:${extrude}`}>kovrax</h1>
+        <RegMark size={44} class="reg" />
+      </div>
+      <TickRule labels={['0', '4', '8', '12', '16', '20', '24', '28', '32']} />
+      <p class="lede">
+        A spec sheet that comes to life. One blue ladder, ice white, one confident fill. Detail comes from print texture,
+        linework and real depth, not from effects.
+      </p>
+    </header>
+
+    <section class="block" aria-labelledby="h-colour">
+      <h2 id="h-colour" class="label"><span class="mono">01</span> Colour ladder</h2>
+      <ol class="ladder">
+        {ladder.map((c) => (
+          <li style={`--sw:${c.hex}`}>
+            <span class="chip" aria-hidden="true"></span>
+            <span class="mono name">--{c.name}</span>
+            <span class="mono hex">{c.hex}</span>
+            <span class="use">{c.use}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="status">
+        {status.map((c) => (
+          <span class="pill mono" style={`--sw:${c.hex}`}><span aria-hidden="true">●</span> {c.name}</span>
+        ))}
+        <span class="caps note">status colours carry meaning only · all text pairs ≥ 4.5:1 on n2</span>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="h-type">
+      <h2 id="h-type" class="label"><span class="mono">02</span> Type</h2>
+      <p class="caps fonts">Big Shoulders Display 800/900 · Instrument Sans 400–600 · JetBrains Mono 400/700</p>
+      <ul class="scale">
+        {scale.map(([n, fs, kind, sample]) => (
+          <li>
+            <span class="mono step">{n}</span>
+            <span class:list={['sample', kind]} style={`font-size:${fs}`}>{sample}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="h-line">
+      <h2 id="h-line" class="label"><span class="mono">03</span> Linework &amp; texture</h2>
+      <div class="kit">
+        <figure class="specimen">
+          <div class="frame"><CropMarks inset={-14} /><span class="mono big">crop</span></div>
+          <figcaption class="caps">Crop marks</figcaption>
+        </figure>
+        <figure class="specimen">
+          <div class="frame hatch-frame"><Hatch /></div>
+          <figcaption class="caps">Hatching</figcaption>
+        </figure>
+        <figure class="specimen">
+          <div class="frame halftone ht" style="--ht-color: var(--accent); --ht-size: 8px; --ht-dot: 2px"></div>
+          <figcaption class="caps">Halftone</figcaption>
+        </figure>
+        <figure class="specimen">
+          <div class="frame contour-frame"><Contours width={400} height={260} rings={11} seed={11} /></div>
+          <figcaption class="caps">Contours</figcaption>
+        </figure>
+      </div>
+      <div class="dims">
+        <Dimension label="38 commits / 20.5 h" />
+        <TickRule labels={['8 Nov', '13', '18', '23', '28 Nov']} minor={6} every={5} />
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="h-depth">
+      <h2 id="h-depth" class="label"><span class="mono">04</span> Surfaces, depth &amp; motion</h2>
+      <div class="surfaces">
+        <article class="panel demo">
+          <p class="caps">Panel · n2 · r16 · one shadow</p>
+          <p class="demo-num mono">+107,210</p>
+          <p class="demo-sub">lines added across 107 commits</p>
+          <div class="tiles" role="group" aria-label="Example module tiles">
+            <button class="tile on" aria-pressed="true">Watcher popup</button>
+            <button class="tile" aria-pressed="false">Livid tracker</button>
+            <button class="tile" aria-pressed="false">3-2-1 cue</button>
+          </div>
+          <p class="caps hint">Tiles: 150 ms hover · 200 ms toggle · click to try</p>
+        </article>
+        <div class="floor-demo" aria-hidden="true">
+          <div class="floor"></div>
+          <div class="slab"><Hatch color="var(--n3)" gap={12} /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="h-never">
+      <h2 id="h-never" class="label"><span class="mono">05</span> Never</h2>
+      <ul class="never">
+        {never.map((n) => <li><span class="x mono" aria-hidden="true">✗</span> {n}</li>)}
+      </ul>
+    </section>
+
+    <footer class="foot caps">
+      <span>kovrax · portfolio · M0</span>
+      <span>Tokens: src/styles/tokens.css</span>
+    </footer>
+  </main>
+</BaseLayout>
+
+<script>
+  // tiny demo: toggle module tiles (the real GUI exhibit comes in M5)
+  document.querySelectorAll<HTMLButtonElement>('.tile').forEach((b) =>
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('on', on);
+    }),
+  );
+</script>
+
+<style>
+  .sheet { padding-block: var(--s-16) var(--s-24); display: grid; gap: var(--s-24); }
+
+  .masthead { display: grid; gap: var(--s-6); }
+  .meta { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-6); }
+  .extruded { font-size: var(--fs-160); font-weight: 900; text-transform: lowercase; color: var(--ice); line-height: 0.8; padding-bottom: 0.08em; }
+  .reg { flex: none; margin-bottom: var(--s-4); }
+  .lede { max-width: var(--measure); font-size: var(--fs-20); color: var(--ice-2); }
+
+  .label { display: flex; gap: var(--s-3); align-items: baseline; font-size: var(--fs-39); margin-bottom: var(--s-8); }
+  .label .mono { font-size: var(--fs-14); color: var(--sky); font-weight: 400; letter-spacing: var(--tracking-caps); }
+
+  .ladder { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
+  .ladder li { display: grid; gap: var(--s-1); }
+  .chip { display: block; aspect-ratio: 3 / 4; border-radius: var(--r-tile); background: var(--sw); box-shadow: inset 0 0 0 1px rgb(232 240 255 / .08); }
+  .name { font-size: var(--fs-14); }
+  .hex { font-size: var(--fs-12); color: var(--ice-3); }
+  .use { font-size: var(--fs-14); color: var(--ice-2); }
+  .status { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-top: var(--s-6); }
+  .pill { padding: 4px 12px; border-radius: var(--r-pill); background: var(--n2); color: var(--sw); font-size: var(--fs-14); }
+  .note { margin-left: auto; }
+
+  .fonts { margin-bottom: var(--s-6); }
+  .scale { list-style: none; margin: 0; padding: 0; display: grid; }
+  .scale li { display: grid; grid-template-columns: 48px 1fr; gap: var(--s-4); align-items: baseline; padding-block: var(--s-3); border-top: 1px solid var(--line); }
+  .step { font-size: var(--fs-12); color: var(--ice-3); }
+  .sample { overflow-wrap: anywhere; }
+  .sample.display { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: var(--lh-tight); }
+  .sample.text { max-width: var(--measure); line-height: var(--lh-snug); }
+  .sample.mono { font-family: var(--font-mono); color: var(--sky); }
+
+  .kit { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-12) var(--s-8); }
+  .specimen { margin: 0; display: grid; gap: var(--s-3); }
+  .frame { position: relative; aspect-ratio: 3 / 2; border-radius: var(--r-tile); background-color: var(--n1); overflow: visible; display: grid; place-items: center; }
+  .hatch-frame, .contour-frame { overflow: hidden; }
+  .contour-frame :global(svg) { width: 100%; height: 100%; }
+  .ht { -webkit-mask-image: linear-gradient(135deg, #000 10%, transparent 90%); mask-image: linear-gradient(135deg, #000 10%, transparent 90%); background-color: var(--n1); }
+  .big { font-size: var(--fs-25); color: var(--ice-2); }
+  .dims { display: grid; gap: var(--s-8); margin-top: var(--s-12); }
+
+  .surfaces { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s-8); align-items: stretch; }
+  .demo { padding: var(--s-8); display: grid; gap: var(--s-3); align-content: start; }
+  .demo-num { font-size: var(--fs-61); font-weight: 700; line-height: 1; color: var(--ice); }
+  .demo-sub { color: var(--ice-2); }
+  .tiles { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+  .tile {
+    font: 500 var(--fs-14) / 1 var(--font-text); color: var(--ice-2);
+    padding: 12px 16px; border: 0; border-radius: var(--r-tile); background: var(--n3); cursor: pointer;
+    transition: background-color var(--t-press) var(--ease-out), color var(--t-press) var(--ease-out), transform var(--t-hover) var(--ease-out);
+  }
+  .tile:hover { transform: translateY(-1px); color: var(--ice); }
+  .tile.on { background: var(--accent-label); color: var(--ice); font-weight: 600; }
+  .hint { margin-top: var(--s-2); }
+
+  .floor-demo { position: relative; border-radius: var(--r-panel); background: var(--ink); overflow: hidden; perspective: var(--persp); min-height: 320px; box-shadow: inset 0 0 0 1px var(--n1); }
+  .floor {
+    position: absolute; left: -60%; right: -60%; top: 52%; height: 160%;
+    background-color: var(--n1);
+    background-image: radial-gradient(circle, var(--sky) 2.2px, transparent 3px);
+    background-size: 28px 28px; transform-origin: 50% 0; transform: rotateX(78deg);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 85%);
+  }
+  .slab { position: absolute; left: 38%; width: 24%; bottom: 47.5%; height: 34%; background: var(--n2); border-radius: 6px 6px 0 0; overflow: hidden; box-shadow: var(--shadow-panel); }
+
+  .never { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3) var(--s-8); color: var(--ice-2); }
+  .x { color: var(--bad); margin-right: var(--s-2); }
+
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-4); }
+
+  @media (max-width: 760px) {
+    .ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kit { grid-template-columns: repeat(2, 1fr); }
+    .surfaces { grid-template-columns: 1fr; }
+    .note { margin-left: 0; }
+  }
+</style>
