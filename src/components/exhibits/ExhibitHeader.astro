@@ -2,6 +2,8 @@
 // Shared exhibit header: printed exhibit number, title, the story line, and a facts strip.
 import CropMarks from '../print/CropMarks.astro';
 import TickRule from '../print/TickRule.astro';
+import Extrude from '../print/Extrude.astro';
+import { C } from '../../lib/tokens';
 
 interface Props {
   num: string;
@@ -18,7 +20,7 @@ const { num, title, story, what, tags, status, id } = Astro.props;
 <header class="xh">
   <div class="numeral" aria-hidden="true">
     <CropMarks inset={-4} size={12} gap={4} />
-    <span>{num}</span>
+    <Extrude text={num} layers={16} step={3} front={C.accent} class="num3d" />
   </div>
   <div class="text">
     <p class="caps kicker">Exhibit {num} · <span class="status">{status}</span></p>
@@ -45,10 +47,10 @@ const { num, title, story, what, tags, status, id } = Astro.props;
     font-weight: 900;
     font-size: var(--fs-160);
     line-height: 0.78;
-    color: var(--n3);
     padding: 0.06em 0.08em 0;
-    text-shadow: 3px 5px 0 var(--n1);
+    perspective: 700px;
   }
+  .numeral :global(.num3d) { transform: rotateY(-24deg) rotateX(8deg); transform-origin: 40% 50%; }
   .text { display: grid; gap: var(--s-3); padding-bottom: var(--s-2); }
   .kicker { color: var(--sky); }
   .status { color: var(--ice); }

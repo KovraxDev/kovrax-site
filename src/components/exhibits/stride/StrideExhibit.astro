@@ -35,9 +35,10 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
 
   <div class="grid">
     <!-- ================= PMC ================= -->
-    <figure class="panel pmc" aria-labelledby="pmc-cap">
+    <figure class="panel pmc" aria-labelledby="pmc-cap" data-slab>
       <div class="pmc-head">
         <p id="pmc-cap" class="caps">Performance management chart · synthetic demo athlete · 12 months</p>
+        <button class="explode mono" aria-pressed="false" data-explode>Exploded view</button>
         <ul class="legend mono" aria-hidden="true">
           <li><i class="k ctl"></i>Fitness (CTL)</li>
           <li><i class="k atl"></i>Fatigue (ATL)</li>
@@ -49,16 +50,30 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
         {g.yTicks.map((t) => (
           <span class="ytick mono" style={`top:${t.pct}%`} aria-hidden="true">{t.v}</span>
         ))}
-        <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="none" aria-hidden="true">
-          {g.yTicks.map((t) => (
-            <line x1="0" x2={VIEW.w} y1={(t.pct / 100) * VIEW.h} y2={(t.pct / 100) * VIEW.h} class="grid-l" />
-          ))}
-          <path d={g.loadBars} class="load" />
-          <line x1="0" x2={VIEW.w} y1={g.mid} y2={g.mid} class="zero" />
-          <path d={g.tsbArea} class="tsb" />
-          <path d={g.atl} class="atl" pathLength="1" data-draw />
-          <path d={g.ctl} class="ctl" pathLength="1" data-draw />
-        </svg>
+        <div class="stack" data-stack aria-hidden="true">
+          <div class="lyr lyr-base" data-lyr>
+            <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="none">
+              {g.yTicks.map((t) => (
+                <line x1="0" x2={VIEW.w} y1={(t.pct / 100) * VIEW.h} y2={(t.pct / 100) * VIEW.h} class="grid-l" />
+              ))}
+              <path d={g.loadBars} class="load" />
+              <line x1="0" x2={VIEW.w} y1={g.mid} y2={g.mid} class="zero" />
+            </svg>
+            <span class="tag mono">daily load · grid</span>
+          </div>
+          <div class="lyr" data-lyr>
+            <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="none"><path d={g.tsbArea} class="tsb" /></svg>
+            <span class="tag mono">form · TSB = CTL − ATL</span>
+          </div>
+          <div class="lyr" data-lyr>
+            <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="none"><path d={g.atl} class="atl" pathLength="1" data-draw /></svg>
+            <span class="tag mono">fatigue · ATL · 7-day EWMA</span>
+          </div>
+          <div class="lyr" data-lyr>
+            <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="none"><path d={g.ctl} class="ctl" pathLength="1" data-draw /></svg>
+            <span class="tag mono">fitness · CTL · 42-day EWMA</span>
+          </div>
+        </div>
         <span class="band-label caps" style={`top:${(g.mid / VIEW.h) * 100}%`} aria-hidden="true">form 0</span>
         <div class="cursor" data-cursor style="left:100%" aria-hidden="true"></div>
         <div class="months mono" aria-hidden="true">
@@ -88,7 +103,7 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
     </figure>
 
     <!-- ================= Ask Stride ================= -->
-    <div class="panel ask">
+    <div class="panel ask" data-slab>
       <p class="caps">Ask Stride · scripted, answers are real tool output</p>
       <div class="qs" role="tablist" aria-label="Questions">
         {demo.asks.map((a, i) => (
@@ -163,8 +178,8 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
     </div>
 
     <!-- ================= untrusted text ================= -->
-    <div class="panel inject">
-      <Hatch color="var(--n2)" gap={14} />
+    <div class="panel inject" data-slab>
+      <Hatch color="var(--n3)" gap={14} style="border-radius:inherit;opacity:.5" />
       <div class="inject-in">
         <p class="caps">Untrusted text · an activity name in the demo data</p>
         <p class="payload mono">"{demo.injection.name}"</p>
@@ -210,7 +225,29 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
   .k.tsb { background: var(--accent); height: 8px; }
 
   .plot { position: relative; aspect-ratio: 1000 / 400; margin-left: 28px; margin-bottom: 18px; }
-  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plot { perspective: 1400px; perspective-origin: 50% 20%; }
+  .stack { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; }
+  .lyr { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: 6px; }
+  .lyr svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lyr-base { background: var(--n1); box-shadow: 0 0 0 1px var(--line); }
+  .lyr:not(.lyr-base) { box-shadow: 0 0 0 1px var(--line); }
+  .tag {
+    position: absolute; left: 0; top: 0; translate: 0 calc(-100% - 6px); white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--sky);
+    padding: 3px 8px; background: var(--ink); border-radius: 4px; opacity: 0; transition: opacity var(--t-press) var(--ease-out);
+  }
+  .pmc[data-exploded] .tag { opacity: 1; }
+  .pmc[data-exploded] .cursor, .pmc[data-exploded] .ytick, .pmc[data-exploded] .months, .pmc[data-exploded] .band-label { opacity: 0; }
+  .pmc[data-exploded] .readout, .pmc[data-exploded] .scrub, .pmc[data-exploded] .legend { opacity: 0.12; }
+  .cursor, .ytick, .months, .band-label, .readout, .scrub, .legend { transition: opacity var(--t-press) var(--ease-out); }
+  .readout, .scrub { position: relative; z-index: 0; }
+  .plot { z-index: 1; }
+  .explode {
+    font-size: var(--fs-12); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ice); background: var(--n3);
+    border: 0; border-radius: var(--r-pill); padding: 8px 14px; cursor: pointer;
+    transition: background-color var(--t-press) var(--ease-out);
+  }
+  .explode:hover { background: var(--accent-label); }
+  .explode[aria-pressed='true'] { background: var(--ice); color: var(--ink); }
   .plot path, .plot line { vector-effect: non-scaling-stroke; fill: none; }
   .grid-l { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
   .zero { stroke: var(--line); stroke-width: 1; }
@@ -283,7 +320,7 @@ const series = JSON.stringify(demo.pmc.map((d) => [d.d, d.ctl, d.atl, d.tsb, d.l
   .warns li::before { content: '!'; position: absolute; left: 0; color: var(--warn); font-family: var(--font-mono); font-weight: 700; }
 
   /* ---- injection ---- */
-  .inject { position: relative; overflow: hidden; padding: 0; }
+  .inject { position: relative; padding: 0; }
   .inject-in { position: relative; padding: var(--s-6); display: grid; gap: var(--s-3); }
   .payload { font-size: var(--fs-16); color: var(--ice); background: var(--ink); padding: var(--s-3) var(--s-4); border-radius: 8px; overflow-wrap: anywhere; }
   .verdict { color: var(--ice-2); font-size: var(--fs-14); }

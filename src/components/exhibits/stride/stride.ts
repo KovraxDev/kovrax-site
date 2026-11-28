@@ -87,6 +87,24 @@ export function initStride(): void {
     gsap.fromTo(view.children, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: 'power3.out', stagger: 0.06, overwrite: true });
   }
 
+  // ---- exploded view: the chart's layers pulled apart on Z, like an engineering drawing ----
+  const pmc = root.querySelector<HTMLElement>('.pmc')!;
+  const stack = root.querySelector<HTMLElement>('[data-stack]')!;
+  const lyrs = [...root.querySelectorAll<HTMLElement>('[data-lyr]')];
+  const btn = root.querySelector<HTMLButtonElement>('[data-explode]')!;
+  const narrow = () => window.matchMedia('(max-width: 600px)').matches;
+  const explode = (on: boolean, instant = reducedMotion()) => {
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) pmc.dataset.exploded = ''; else delete pmc.dataset.exploded;
+    const gap = narrow() ? 30 : 54;
+    const d = instant ? 0 : 1.1;
+    gsap.to(stack, on
+      ? { rotationX: 58, rotationZ: -18, scale: narrow() ? 0.66 : 0.68, y: narrow() ? 14 : 34, duration: d, ease: 'power3.inOut' }
+      : { rotationX: 0, rotationZ: 0, scale: 1, y: 0, duration: d, ease: 'power3.inOut' });
+    lyrs.forEach((l, i) => gsap.to(l, { z: on ? i * gap : 0, duration: d, ease: 'power3.inOut', delay: instant ? 0 : (on ? i : lyrs.length - 1 - i) * 0.05 }));
+  };
+  btn.addEventListener('click', () => explode(btn.getAttribute('aria-pressed') !== 'true'));
+
   if (reducedMotion()) return;
   const lines = root.querySelectorAll<SVGPathElement>('[data-draw]');
   gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
@@ -94,14 +112,17 @@ export function initStride(): void {
   gsap.set(tsb, { opacity: 0 });
   ScrollTrigger.create({
     trigger: plot,
-    start: 'top 80%',
+    start: 'top 70%',
     once: true,
     onEnter: () => {
+      // arrive exploded, draw each layer, then collapse into the readable chart
+      explode(true, true);
       const sweep = { i: 0 };
       gsap.timeline({ defaults: { ease: 'power2.inOut' } })
-        .to(lines, { strokeDashoffset: 0, duration: 1.6, stagger: 0.15 }, 0)
-        .to(tsb, { opacity: 0.9, duration: 0.6 }, 0.8)
-        .to(sweep, { i: last, duration: 1.6, onUpdate: () => show(Math.round(sweep.i)) }, 0);
+        .to(tsb, { opacity: 0.9, duration: 0.6 }, 0.3)
+        .to(lines, { strokeDashoffset: 0, duration: 1.4, stagger: 0.2 }, 0.4)
+        .add(() => explode(false), 2.1)
+        .to(sweep, { i: last, duration: 1.2, onUpdate: () => show(Math.round(sweep.i)) }, 2.3);
     },
   });
 }

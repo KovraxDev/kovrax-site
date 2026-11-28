@@ -1,0 +1,36 @@
+---
+// Real 3D extruded type: the front layer is the real text; `layers` aria-hidden copies sit behind it on Z, stepping
+// from n3 down to ink, so the letters have actual depth when the camera turns. Needs a preserve-3d ancestor to read as 3D.
+import { C, mix } from '../../lib/tokens';
+
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'span' | 'div';
+  id?: string;
+  layers?: number;
+  step?: number; // px between layers
+  class?: string;
+  style?: string;
+  front?: string; // front colour token value
+}
+const { text, as: Tag = 'span', id, layers = 18, step = 4, class: cls, style = '', front = C.ice } = Astro.props;
+const backs = Array.from({ length: layers }, (_, i) => {
+  const t = (i + 1) / layers;
+  // first layer is a lit bevel (sky), then the side falls off into the dark
+  const c = i === 0 ? mix(C.sky, C.n3, 0.35) : mix(C.n3, C.ink, Math.min(1, t * 1.05));
+  return { z: -(i + 1) * step, c };
+});
+---
+
+<Tag id={id} class:list={['xt', cls]} style={style}>
+  {backs.reverse().map((b) => (
+    <span class="xt-l" aria-hidden="true" style={`transform:translateZ(${b.z}px);color:${b.c}`}>{text}</span>
+  ))}
+  <span class="xt-f" style={`color:${front}`}>{text}</span>
+</Tag>
+
+<style>
+  .xt { position: relative; display: inline-block; transform-style: preserve-3d; white-space: nowrap; }
+  .xt-l { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .xt-f { position: relative; display: inline-block; transform: translateZ(0.5px); }
+</style>
