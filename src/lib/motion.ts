@@ -25,16 +25,37 @@ export function viewTrigger(el: Element, at = 0.8): ScrollTrigger.Vars {
     : { trigger: el, start: `top ${Math.round(at * 100)}%` };
 }
 
+// Pending first-view callbacks, also checked by position: a trigger inside the horizontal container can miss its
+// moment when the page loads already scrolled past it (the scrubbed container is still catching up at refresh).
+const pending = new Set<{ el: Element; at: number; fire: () => void }>();
+
+/** Fire every pending first-view whose leading edge has crossed its line. Cheap: rect reads, no layout writes. */
+export function checkFirstViews(): void {
+  if (!pending.size) return;
+  const h = horizontal();
+  for (const p of pending) {
+    const r = p.el.getBoundingClientRect();
+    if (h ? r.left < window.innerWidth * p.at : r.top < window.innerHeight * p.at) p.fire();
+  }
+}
+
 /** Run `fn` once, the first time `el` comes into view, including when the page loads already past it. */
 export function onFirstView(el: Element, at: number, fn: () => void): void {
   let done = false;
-  const fire = () => { if (!done) { done = true; fn(); } };
+  const entry = { el, at, fire: () => { if (!done) { done = true; pending.delete(entry); fn(); } } };
+  const fire = entry.fire;
+  pending.add(entry);
   ScrollTrigger.create({
     ...viewTrigger(el, at),
     onEnter: fire,
     onUpdate: (self) => { if (self.progress > 0) fire(); },
     onRefresh: (self) => { if (self.progress > 0) fire(); },
   });
+}
+
+if (typeof window !== 'undefined') {
+  ScrollTrigger.addEventListener('refresh', () => requestAnimationFrame(checkFirstViews));
+  window.addEventListener('load', () => setTimeout(checkFirstViews, 1200));
 }
 
 /** Start Lenis once per page (desktop pointer, motion allowed) and drive ScrollTrigger from it. */
@@ -45,6 +66,16 @@ export function startSmoothScroll(): void {
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+}
+
+/** Count `el` up from 0 to its data-count on `tl` at `at` (en-GB grouping, optional data-prefix). */
+export function countUp(tl: gsap.core.Timeline, el: HTMLElement, at: number, duration = 1.3): void {
+  const end = Number(el.dataset.count);
+  const pre = el.dataset.prefix ?? '';
+  const o = { v: 0 };
+  const put = () => (el.textContent = pre + Math.round(o.v).toLocaleString('en-GB'));
+  tl.add(() => put(), 0);
+  tl.to(o, { v: end, duration, ease: 'power2.out', onUpdate: put }, at);
 }
 
 export { gsap, ScrollTrigger };

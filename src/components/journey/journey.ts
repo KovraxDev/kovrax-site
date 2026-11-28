@@ -2,7 +2,7 @@
 // (the ridges parallax by real perspective), register that tween so in-track "first view" triggers work, keep a HUD.
 // Intro: ridges and monoliths rise, the figure turns and waves. Nothing animates perspective (it forces re-rasterising).
 // Vertical mode: the landscape is a still banner behind the hero (gentle intro only, none with reduced motion).
-import { gsap, ScrollTrigger, reducedMotion, horizontal, setContainerAnimation, startSmoothScroll } from '../../lib/motion';
+import { gsap, ScrollTrigger, checkFirstViews, countUp, reducedMotion, horizontal, setContainerAnimation, startSmoothScroll } from '../../lib/motion';
 
 const DESIGN_H = 900;
 
@@ -11,13 +11,8 @@ function measure(): { u: number; vwd: number } {
   return { u, vwd: window.innerWidth / u };
 }
 
-function countUp(tl: gsap.core.Timeline, els: HTMLElement[], at: number): void {
-  els.forEach((el, i) => {
-    const end = Number(el.dataset.count);
-    const o = { v: 0 };
-    el.textContent = '0';
-    tl.to(o, { v: end, duration: 1.3, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-GB')) }, at + i * 0.12);
-  });
+function countAll(tl: gsap.core.Timeline, els: HTMLElement[], at: number): void {
+  els.forEach((el, i) => countUp(tl, el, at + i * 0.12));
 }
 
 export function initJourney(): void {
@@ -75,10 +70,10 @@ export function initJourney(): void {
   if (H) {
     const monos = [...world.querySelectorAll<HTMLElement>('[data-mono]')];
     intro.from(monos, { y: 320, rotationX: -25, duration: 1.3, stagger: 0.1, ease: 'back.out(1.2)' }, 0.6);
-    countUp(intro, monos.map((m) => m.querySelector<HTMLElement>('[data-count]')!), 1.0);
+    countAll(intro, monos.map((m) => m.querySelector<HTMLElement>('[data-count]')!), 1.0);
     intro.from(world.querySelectorAll('[data-post]'), { y: 260, duration: 1, stagger: 0.1 }, 0.8);
   } else {
-    countUp(intro, [...journey.querySelectorAll<HTMLElement>('[data-spec] [data-count]')], 0.6);
+    countAll(intro, [...journey.querySelectorAll<HTMLElement>('[data-spec] [data-count]')], 0.6);
   }
 
   // ---- idle (paused while the hero spot is far off screen) ----
@@ -96,6 +91,7 @@ export function initJourney(): void {
   const hudFill = journey.querySelector<HTMLElement>('[data-hud-fill]')!;
   const stops = [
     { at: 0, label: '00 · kovrax' },
+    { at: () => track.querySelector<HTMLElement>('[data-col="spec"]')!.offsetLeft, label: 'Spec · the numbers' },
     { at: () => track.querySelector<HTMLElement>('[data-col="01"]')!.offsetLeft, label: '01 · Stride' },
     { at: () => track.querySelector<HTMLElement>('.c-end')!.offsetLeft, label: 'Next stops' },
   ];
@@ -116,6 +112,7 @@ export function initJourney(): void {
         for (const s of stops) if (x >= (typeof s.at === 'function' ? s.at() : s.at)) label = s.label;
         if (hudLabel.textContent !== label) hudLabel.textContent = label;
         if (st.progress > 0.35) idle.pause(); else idle.play();
+        checkFirstViews();
       },
     },
   });

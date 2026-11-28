@@ -1,4 +1,4 @@
-// Site-wide settings. The build-time data script (M2) reads these; nothing here is secret.
+// Site-wide settings. The build-time data script (scripts/build-data.ts) reads these; nothing here is secret.
 
 export const site = {
   name: 'kovrax',
@@ -28,5 +28,23 @@ export const excludeGlobs = [
   '**/*.{png,jpg,jpeg,gif,webp,avif,ico,svg,ttf,otf,woff,woff2,jar,fit,gz,zip,mcpb}',
 ];
 
-/** Fallback window for the headline pitch until the live data script exists. */
-export const pitchWindow = { from: '2026-11-08', to: '2026-11-28' } as const;
+/**
+ * The four known projects. Any other KovraxDev repo becomes a project when it has PORTFOLIO.md at its root.
+ * `visibility` here is only the seed's assumption; the live script uses what GitHub reports.
+ */
+export interface KnownRepo { repo: string; slug: string; title: string; visibility: 'public' | 'private' }
+export const knownRepos: KnownRepo[] = [
+  { repo: 'stride', slug: 'stride', title: 'Stride', visibility: 'private' },
+  { repo: 'ModUpdater', slug: 'modupdater', title: 'Skyblock Mod Updater', visibility: 'public' },
+  { repo: 'java-injection-poc', slug: 'switchboard', title: 'Switchboard', visibility: 'public' },
+  { repo: 'kovtils', slug: 'kovtils', title: 'Kovtils', visibility: 'private' },
+];
+
+/** Repos that are never projects (the site itself). */
+export const skipRepos = ['kovrax-site'];
+
+/**
+ * Speed stories on the page: only clusters of at least this many commits. Smaller ones aren't a story, and
+ * Switchboard's 7 commits in under an hour came after work done before its first commit (plan §0 #7).
+ */
+export const speedStories = { minCommits: 10 } as const;

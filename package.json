@@ -8,9 +8,14 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "data": "node --env-file-if-exists=.env scripts/build-data.ts",
+    "prebuild": "npm run data",
     "build": "astro build",
+    "postbuild": "node --env-file-if-exists=.env scripts/check-dist.ts",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "seed": "node scripts/make-seed.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

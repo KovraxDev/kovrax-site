@@ -4,28 +4,30 @@ import CropMarks from '../print/CropMarks.astro';
 import RegMark from '../print/RegMark.astro';
 import TickRule from '../print/TickRule.astro';
 import Extrude from '../print/Extrude.astro';
-import stats from '../../../data/seed/stats.json';
+import { stats, fmtDay, updatedStamp } from '../../lib/stats';
 
-const fmtDay = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const t = stats.totals;
+const w = stats.window;
+const stamp = updatedStamp();
 const cells = [
-  { label: 'Projects', value: stats.projects, note: 'each with its own repo' },
-  { label: 'Commits', value: stats.commits, note: 'across four repos' },
-  { label: 'Days', value: stats.window.days, note: `${fmtDay(stats.window.from)} – ${fmtDay(stats.window.to)} 2026` },
-  { label: 'Tests', value: stats.testsDeclared, note: 'test functions written' },
+  { label: 'Projects', value: t.projects, note: 'each with its own repo' },
+  { label: 'Commits', value: t.commits, note: `across ${t.projects} repos` },
+  { label: 'Days', value: w.days, note: `${fmtDay(w.from)} – ${fmtDay(w.to)} ${w.to.slice(0, 4)}` },
+  { label: 'Tests', value: t.testsDeclared, note: 'test functions declared' },
 ];
 ---
 
 <section class="col col-hero" aria-labelledby="hero-title" data-col="hero">
   <div class="meta caps">
     <span>Portfolio · KovraxDev</span>
-    <span>Sheet 01 · Survey of 21 days</span>
+    <span>Sheet 01 · Survey of {w.days} days</span>
   </div>
   <div class="name-wrap">
     <Extrude as="h1" id="hero-title" text="kovrax" class="name" layers={20} step={3} />
   </div>
   <p class="stamp mono"><span class="sr-only">Bio: </span>D1 Larper</p>
   <p class="lede">
-    {stats.projects} projects, {stats.commits} commits, {stats.window.days} days. Not demos: tested, documented,
+    {t.projects} projects, {t.commits} commits, {w.days} days. Not demos: tested, documented,
     decision-logged software, built by directing AI agents well.
   </p>
 
@@ -43,7 +45,9 @@ const cells = [
     <TickRule minor={6} every={4} />
   </div>
 
-  <p class="foot mono">Seed data, counted from git on 28 Nov 2026. Live from GitHub once the data script lands.</p>
+  <p class="foot mono">
+    Every number computed from git at build time. <time datetime={stamp.iso}>{stamp.text}</time>{stamp.note && ` ${stamp.note}`}
+  </p>
   <p class="cue caps" aria-hidden="true"><RegMark size={16} /> Scroll · the landscape moves →</p>
 </section>
 

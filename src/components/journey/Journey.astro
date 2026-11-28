@@ -4,6 +4,7 @@
 // sideways together. Otherwise: normal vertical flow with the landscape as a banner behind the hero.
 import World from './World.astro';
 import HeroCol from './HeroCol.astro';
+import Reveal from '../reveal/Reveal.astro';
 import StrideExhibit from '../exhibits/stride/StrideExhibit.astro';
 import TickRule from '../print/TickRule.astro';
 
@@ -19,6 +20,7 @@ const next = [
     <World />
     <div class="track" data-track>
       <HeroCol />
+      <Reveal />
       <div id="exhibits"><StrideExhibit /></div>
       <section class="col c-end" aria-labelledby="next-h">
         <p class="caps">Further along the survey</p>
@@ -46,8 +48,10 @@ const next = [
 <script>
   import { initJourney } from './journey';
   import { initStride } from '../exhibits/stride/stride';
+  import { initReveal } from '../reveal/reveal';
   import { initSlabs } from '../../lib/depth';
   initJourney();
+  initReveal();
   initStride();
   initSlabs();
 </script>
