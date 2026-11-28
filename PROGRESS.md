@@ -3,7 +3,9 @@
 Tick `[x]` only when built **and** checked **and** committed.
 
 ## Now
-- [ ] M2: build-time data script + the museum stop. Built, tested on fixtures and committed; **left: the first live run** once the owner's read-only token is in `.env` (`npm run data`), then check the numbers against the seed.
+- [ ] M2: build-time data script + the museum stop. Built, tested on fixtures and committed. Left:
+  - **First live run.** Every token so far has been created with "Public repositories" access, so `stride` and `kovtils` return 404 and the script falls back to the seed (by design). The token needs "All repositories" or all four selected, Contents: read. Then `npm run data` and compare with the seed.
+  - **Museum redo (owner, 28 Nov 2026):** "not the biggest fan, it feels empty and 2D." Wants it properly 3D, cinematic, "like an AI video, almost like something out of Higgsfield AI". Keep the idea of a **top-down view blowing the cobwebs off the book**. **Text in the book is too small.** Owner's call: for another day.
 
 ## Next
 - [ ] M3: Mod Updater exhibit
