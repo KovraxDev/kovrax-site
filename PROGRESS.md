@@ -39,6 +39,8 @@ Tick `[x]` only when built **and** checked **and** committed.
 - 2026-11-28: Landscape = horizontal scroll + terrain (owner's choice). One 900-px design space scaled by viewport height; world and track share x so posts line up with columns. Landscape mode is decided in an inline head script before first paint (no layout shift); without JS the page is vertical.
 - 2026-11-28: The ground plane stays under ~64 Mpx; a larger one was silently dropped by the GPU.
 
+- 2026-11-28: Performance (owner saw ~2 fps): never animate `perspective-origin` (every 3D layer re-rasterises each frame); no blend modes on the full-screen grain; skin faces shaded with flat colour layers, not `filter` + 999px inset shadows; ground and ridge layers smaller and unmasked; the moving world is `will-change: transform`. Owner to re-test in a real browser.
+
 ## Backlog
 - Trim font subsets (latin only) if the CSS budget gets tight.
 - Playwright + axe + Lighthouse CI (needs browser download; ask first).

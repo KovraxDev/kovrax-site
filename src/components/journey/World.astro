@@ -36,7 +36,7 @@ const posts = ['01', '02', '03', '04'];
           class="ridge"
           src={`/terrain/ridge-${n}.svg`}
           alt=""
-          width="9000"
+          width="7000"
           height="700"
           decoding="async"
           loading={n < 2 ? 'lazy' : 'eager'}
@@ -44,7 +44,7 @@ const posts = ['01', '02', '03', '04'];
         />
       );
     })}
-    <div class="ground" style={`top:${GY - 3600}px`}></div>
+    <div class="ground" style={`top:${GY - 2800}px`}></div>
 
     {cells.map((c, i) => {
       const [x, z, h, yaw] = monoPos[i]!;
@@ -115,27 +115,27 @@ const posts = ['01', '02', '03', '04'];
     width: 9000px;
     height: 900px;
     transform-style: preserve-3d;
+    will-change: transform; /* moved by the journey every frame: keep it on the compositor */
   }
   .ridge {
     position: absolute;
-    left: -2000px;
-    width: 9000px;
+    left: -1500px;
+    width: 7000px;
     height: 700px;
     transform-origin: 50% 100%;
     max-width: none;
   }
   .ground {
-    /* a plane through the ground line: 3600 px recede to the horizon, 800 px come towards the camera.
-       Kept under ~64 Mpx so the GPU does not drop the layer. */
+    /* a plane through the ground line: 2800 px recede (behind the farthest ridge), 600 px come forward.
+       No mask: masks on huge 3D layers are expensive, and the far ridge hides the far edge. */
     position: absolute;
-    left: -2500px;
-    width: 13500px;
-    height: 4400px;
+    left: -1500px;
+    width: 10000px;
+    height: 3400px;
     background: var(--paper-2) url('/terrain/ground.svg') 0 0 / 1600px 1100px repeat;
-    transform-origin: 50% 3600px;
+    transform-origin: 50% 2800px;
     transform: rotateX(90deg);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 60%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 60%);
+    backface-visibility: hidden;
   }
 
   /* monoliths: card-stock boxes, red-lit top */

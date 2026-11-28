@@ -3,7 +3,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { ridgeSvg, RIDGES } from '../../lib/terrain';
 import { C } from '../../lib/tokens';
 
-export const RIDGE_W = 9000;
+export const RIDGE_W = 7000;
 export const RIDGE_H = 700;
 
 export const getStaticPaths: GetStaticPaths = () => RIDGES.map((_, n) => ({ params: { n: String(n) } }));

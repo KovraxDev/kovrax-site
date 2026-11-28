@@ -1,6 +1,6 @@
 // The journey camera. Landscape mode: pin the page and slide the world and the content track sideways together
 // (the ridges parallax by real perspective), register that tween so in-track "first view" triggers work, keep a HUD.
-// Intro: the camera cranes down from above, monoliths rise and count, the figure turns and waves.
+// Intro: ridges and monoliths rise, the figure turns and waves. Nothing animates perspective (it forces re-rasterising).
 // Vertical mode: the landscape is a still banner behind the hero (gentle intro only, none with reduced motion).
 import { gsap, ScrollTrigger, reducedMotion, horizontal, setContainerAnimation, startSmoothScroll } from '../../lib/motion';
 
@@ -64,9 +64,7 @@ export function initJourney(): void {
 
   // ---- intro: crane down from above, figure turns and waves ----
   const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  const po = { y: -40 };
   intro
-    .to(po, { y: 30, duration: 2.4, ease: 'power4.out', onUpdate: () => (stage.style.perspectiveOrigin = `50% ${po.y}%`) }, 0)
     .from(world.querySelectorAll('.ridge'), { y: 160, duration: 2.2, stagger: 0.08, ease: 'power4.out' }, 0)
     .from(figure, { rotationY: -150, duration: 1.8, ease: 'power3.inOut' }, 0.2)
     .from(journey.querySelector('.col-hero .name'), { rotationY: 70, rotationX: 18, duration: 1.8, ease: 'power4.out' }, 0.05)
@@ -123,12 +121,7 @@ export function initJourney(): void {
   });
   setContainerAnimation(tween);
 
-  // the figure turns to watch you leave; the camera tilts a touch as it travels
+  // the figure turns to watch you leave
   gsap.to(figure, { rotationY: 40, ease: 'none', scrollTrigger: { trigger: journey, start: 'top top', end: () => `+=${measure().vwd * measure().u * 0.8}`, scrub: 1 } });
-  gsap.to(po, {
-    y: 22,
-    ease: 'none',
-    onUpdate: () => (stage.style.perspectiveOrigin = `50% ${po.y}%`),
-    scrollTrigger: { trigger: journey, start: 'top top', end: () => `+=${distance() * measure().u}`, scrub: 1 },
-  });
+
 }

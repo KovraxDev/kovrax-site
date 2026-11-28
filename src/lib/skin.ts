@@ -70,12 +70,19 @@ function cuboid(src: string, S: number, w: number, h: number, d: number, uv: Fac
     const [fw, fh, tf] = dims[k];
     const [ux, uy, uw, uh] = uv[k];
     const sx = fw / uw, sy = fh / uh;
-    const light = inflate ? '' : `box-shadow:inset 0 0 0 999px ${AMBIENT}${RIM[k] ? `,inset 0 0 0 999px ${RIM[k]}` : ''};`;
+    // shade and light as flat colour layers over the texture: no filter, no shadow, cheap to rasterise
+    const k_ = SHADE[k];
+    const shade = k_ >= 1 ? `rgb(255 255 255 / ${((k_ - 1) * 0.45).toFixed(3)})` : `rgb(20 16 10 / ${((1 - k_) * 0.9).toFixed(3)})`;
+    // overlay (hat/jacket) faces are mostly transparent: never tint them, or they turn into glassy boxes
+    const layers = inflate ? [] : [shade, AMBIENT, ...(RIM[k] ? [RIM[k]!] : [])];
+    const pre = (f: (c: string) => string) => layers.map((c) => f(c) + ',').join('');
     return {
       name: k,
       style:
         `left:${(W - fw) / 2}px;top:${(H - fh) / 2}px;width:${fw}px;height:${fh}px;transform:${tf};` +
-        `background:url(${src}) ${-ux * sx}px ${-uy * sy}px/${64 * sx}px ${64 * sy}px no-repeat;filter:brightness(${SHADE[k]});${light}`,
+        `background-image:${pre((c) => `linear-gradient(${c},${c})`)}url(${src});background-repeat:no-repeat;` +
+        `background-position:${pre(() => '0 0')}${-ux * sx}px ${-uy * sy}px;` +
+        `background-size:${pre(() => '100% 100%')}${64 * sx}px ${64 * sy}px;`,
     };
   });
   const off = -inflate * S;
