@@ -1,0 +1,23 @@
+---
+// Printer's crop marks at the four corners of the nearest positioned ancestor. Decorative.
+interface Props { inset?: number; size?: number; gap?: number; color?: string }
+const { inset = 0, size = 18, gap = 6, color = 'var(--sky)' } = Astro.props;
+---
+<span class="crop" aria-hidden="true" style={`--inset:${inset}px;--size:${size}px;--gap:${gap}px;--c:${color}`}>
+  <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+</span>
+<style>
+  .crop { position: absolute; inset: calc(var(--inset) * -1); pointer-events: none; }
+  i { position: absolute; width: var(--size); height: var(--size); }
+  i::before, i::after { content: ''; position: absolute; background: var(--c); }
+  i::before { width: var(--size); height: 1px; }
+  i::after { width: 1px; height: var(--size); }
+  .tl { left: calc(var(--gap) * -1 - var(--size)); top: calc(var(--gap) * -1 - var(--size)); }
+  .tl::before { bottom: calc(var(--gap) * -1); } .tl::after { right: calc(var(--gap) * -1); }
+  .tr { right: calc(var(--gap) * -1 - var(--size)); top: calc(var(--gap) * -1 - var(--size)); }
+  .tr::before { bottom: calc(var(--gap) * -1); } .tr::after { left: calc(var(--gap) * -1); }
+  .bl { left: calc(var(--gap) * -1 - var(--size)); bottom: calc(var(--gap) * -1 - var(--size)); }
+  .bl::before { top: calc(var(--gap) * -1); } .bl::after { right: calc(var(--gap) * -1); }
+  .br { right: calc(var(--gap) * -1 - var(--size)); bottom: calc(var(--gap) * -1 - var(--size)); }
+  .br::before { top: calc(var(--gap) * -1); } .br::after { left: calc(var(--gap) * -1); }
+</style>

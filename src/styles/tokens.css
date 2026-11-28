@@ -1,0 +1,83 @@
+/* kovrax design tokens: the ONLY place colours, type, spacing, radii, shadows and motion are defined.
+   Colours come from the accepted stream intro (obs/hyperframes/kovrax-depth/assets/lib.js).
+   Mirrored for canvas/SVG/JS in src/lib/tokens.ts; tests keep the two in sync. */
+
+:root {
+  /* ---- colour ladder: deep space blue, darkest first ---- */
+  --ink: #060b1f; /* page background */
+  --n1: #0b1638; /* sunken surface, floor */
+  --n2: #11245e; /* panels */
+  --n3: #1a3a8a; /* raised, hover, slabs */
+  --accent: #2870bd; /* the one confident fill (bars, marks, large type) */
+  --accent-label: #276db8; /* same blue, 1 step darker: use when the fill carries small ice text (4.62:1, AA). #2870bd is 4.43:1 */
+  --sky: #6fb1f2; /* linework, rim light, dots, focus */
+  --ice: #e8f0ff; /* text */
+  --ice-2: #b3c2e0; /* secondary text: solid mix of ice into n2, never alpha over panels */
+  --ice-3: #7f93bd; /* tertiary labels (large or mono caps only) */
+
+  /* status: used only for meaning (chain break, incompatible, pass) */
+  --good: #5fd08a;
+  --warn: #e8b04b;
+  --bad: #f0645c;
+
+  /* derived, still solid */
+  --line: #2a4a9a; /* hairlines on n1/n2 */
+  --line-strong: var(--sky);
+  --shadow-ink: 2 6 20;
+
+  /* ---- type ---- */
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-text: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* fluid 1.25 scale; step names match the plan (12 … 160) */
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --fs-25: clamp(1.3rem, 1.15rem + 0.7vw, 1.5625rem);
+  --fs-31: clamp(1.55rem, 1.3rem + 1.1vw, 1.953rem);
+  --fs-39: clamp(1.85rem, 1.45rem + 1.8vw, 2.441rem);
+  --fs-61: clamp(2.5rem, 1.6rem + 4vw, 3.815rem);
+  --fs-96: clamp(3.5rem, 1.8rem + 7.5vw, 6rem);
+  --fs-160: clamp(5rem, 1.5rem + 15vw, 10rem);
+
+  --lh-tight: 0.9;
+  --lh-snug: 1.15;
+  --lh-text: 1.55;
+  --tracking-caps: 0.12em;
+
+  /* ---- spacing (4 px base) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+  --s-32: 128px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --measure: 62ch;
+  --page-max: 1440px;
+
+  /* ---- shape and depth ---- */
+  --r-tile: 10px;
+  --r-panel: 16px;
+  --r-pill: 999px;
+  --shadow-panel: 0 18px 40px -12px rgb(var(--shadow-ink) / 0.7); /* one soft shadow per panel, never more */
+  --persp: 1600px;
+
+  /* ---- motion ---- */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-hover: 150ms;
+  --t-press: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-hover: 0ms;
+    --t-press: 0ms;
+  }
+}

@@ -1,0 +1,24 @@
+---
+// Engineering dimension line: |<—— label ——>|. The label is real text.
+interface Props { label: string; color?: string; class?: string }
+const { label, color = 'var(--sky)', class: cls } = Astro.props;
+---
+<div class:list={['dim', cls]} style={`--c:${color}`}>
+  <span class="end" aria-hidden="true"></span>
+  <span class="line" aria-hidden="true"></span>
+  <span class="label mono">{label}</span>
+  <span class="line" aria-hidden="true"></span>
+  <span class="end" aria-hidden="true"></span>
+</div>
+<style>
+  .dim { display: flex; align-items: center; gap: 10px; color: var(--c); }
+  .end { width: 1px; height: 14px; background: var(--c); }
+  .line { flex: 1; height: 1px; background: var(--c); position: relative; }
+  .line:first-of-type::before, .line:last-of-type::after {
+    content: ''; position: absolute; top: -3px; width: 0; height: 0;
+    border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+  }
+  .line:first-of-type::before { left: 0; border-right: 7px solid var(--c); }
+  .line:last-of-type::after { right: 0; border-left: 7px solid var(--c); }
+  .label { font-size: var(--fs-12); letter-spacing: var(--tracking-caps); text-transform: uppercase; white-space: nowrap; }
+</style>
