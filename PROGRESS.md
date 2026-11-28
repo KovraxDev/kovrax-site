@@ -49,6 +49,8 @@ Tick `[x]` only when built **and** checked **and** committed.
 - 2026-11-28: The stat reveal is a museum, not a spec sheet (owner: "a train ride into the museum, blow off cobwebs, a 3D book that shows the data, very over the top"). Scenes are pure functions of the journey's x, so scrolling back rewinds them. The world stands still while the opaque hall fills the screen, so the landscape stays ≈12k px (ground 12,500 × 3,400 ≈ 42 Mpx, under the 3D layer limit).
 - 2026-11-28: `onFirstView` also fires by position: triggers inside the horizontal container were missed when the page loaded already scrolled past them (affected Stride too).
 - 2026-11-28: The "Updated" stamp says "(using last good data)" or "(using seed data from local git)" when not live, so the two fallbacks are told apart.
+- 2026-11-28: First live run: the token saw only the public repos, so the script refused (a missing known repo is an error, never a silent drop) and the build used the seed. A dry run on the public repos (`scripts/dry-run.ts`) matched the seed exactly (commits, merges, ±lines, code/test lines, declared tests).
+- 2026-11-28: GitHub's contribution calendar showed 13 contributions for the year against 45 public commits (it only counts commits whose author email is linked to the account). The page uses it only when it covers the window's commits; otherwise the calendar is built from commits.
 
 ## Backlog
 - Trim font subsets (latin only) if the CSS budget gets tight.

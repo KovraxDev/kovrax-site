@@ -64,7 +64,7 @@ export async function collectLive(gh: GitHub, o: LiveOptions): Promise<LiveResul
     (r) => lc(r.owner.login) === lc(o.owner) && !r.fork && !o.skip.map(lc).includes(lc(r.name)),
   );
   for (const k of o.known) {
-    if (!repos.some((r) => lc(r.name) === lc(k.repo))) throw new Error(`known repo ${k.repo} not visible to the token`);
+    if (!repos.some((r) => lc(r.name) === lc(k.repo))) throw new Error(`known repo ${k.repo} not visible to the token (give the token read access to it; refusing to publish totals without it)`);
   }
   const withPortfolio = await pool(repos, n, async (r) => ({
     r,
@@ -96,7 +96,7 @@ export async function collectLive(gh: GitHub, o: LiveOptions): Promise<LiveResul
       }
       o.cache[c.sha] = { a, d };
     });
-    log(`${r.name}: ${list.length} commits (${misses.length} fetched, ${list.length - misses.length} cached)`);
+    log(`${r.name}: ${list.length} commits (${misses.length} fetched, ${list.length - misses.length} cached or merges)`);
 
     const commits: CommitRec[] = list.map((c) => {
       const merge = c.parents.length > 1;

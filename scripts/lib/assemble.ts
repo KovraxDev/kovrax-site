@@ -74,7 +74,12 @@ export function assemble(input: AssembleInput): Stats {
     })
     .sort((a, b) => b.commits - a.commits);
 
-  const calendar = input.calendar
+  // GitHub's calendar only counts commits whose author email is linked to the account (and other rules), so it can
+  // under-count badly. Use it only when it covers at least the commits in the window; else build it from commits.
+  const inWindow = (days: { date: string; count: number }[]) =>
+    days.filter((d) => d.date >= o.window.from && d.date <= o.window.to).reduce((a, d) => a + d.count, 0);
+  const useGraphql = !!input.calendar && inWindow(input.calendar.days) >= o.commits;
+  const calendar = useGraphql && input.calendar
     ? { source: 'graphql' as const, total: input.calendar.total, days: input.calendar.days }
     : (() => {
         const days = calendarFromCommits(all, o.window.to || input.generatedAt.slice(0, 10));

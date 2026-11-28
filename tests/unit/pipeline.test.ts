@@ -33,6 +33,17 @@ async function liveStats(opts: Parameters<typeof fakeFetch>[0] = {}, cache: Line
   return { stats, fake, r };
 }
 
+const baseInput = (x: Awaited<ReturnType<typeof liveStats>>) => ({
+  projects: x.r.projects,
+  generatedAt: '2026-11-28T18:22:00Z',
+  source: 'live' as const,
+  sourceNote: 'test',
+  calendar: x.r.calendar,
+  social: x.r.social,
+  thresholds: { stars: 1000, followers: 1000 },
+  exclusions: excludeGlobs,
+});
+
 describe('live pipeline (fake GitHub)', () => {
   it('discovers known repos and PORTFOLIO.md repos, skips the rest', async () => {
     const { stats } = await liveStats();
@@ -95,10 +106,15 @@ describe('live pipeline (fake GitHub)', () => {
     assert.equal(gate(null, 1000), null);
   });
 
-  it('uses the GraphQL calendar when it works, commits otherwise', async () => {
+  it('GraphQL calendar only when it covers the window’s commits; commits otherwise', async () => {
+    // the fixture calendar has 9 contributions in the window but there are 7 commits: covered → graphql
     const a = await liveStats();
     assert.equal(a.stats.calendar.source, 'graphql');
     assert.equal(a.stats.calendar.total, 9);
+    // an under-counting calendar (fewer contributions than commits) is replaced by one built from commits
+    const under = assemble({ ...baseInput(a), calendar: { total: 2, days: [{ date: '2026-11-28', count: 2 }] } });
+    assert.equal(under.calendar.source, 'commits');
+    assert.equal(under.calendar.total, 7);
     const b = await liveStats({ graphqlFails: true });
     assert.equal(b.stats.calendar.source, 'commits');
     assert.equal(b.stats.calendar.total, 7);
